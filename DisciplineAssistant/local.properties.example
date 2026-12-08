@@ -1,0 +1,3 @@
+# Copy to local.properties (never commit it).
+# Free key from https://console.picovoice.ai/ - used for the on-device "Jarvis" wake word.
+picovoice.accessKey=YOUR_PICOVOICE_ACCESS_KEY
