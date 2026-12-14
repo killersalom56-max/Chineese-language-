@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1F4E39" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Касса" />
+<title>Касса</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  var firebaseConfig = {
+    apiKey: "AIzaSyDC_22CoejCE3dz-b53pcHIP9rD1w3nAdQ",
+    authDomain: "kassaoxangaron.firebaseapp.com",
+    projectId: "kassaoxangaron",
+    storageBucket: "kassaoxangaron.firebasestorage.app",
+    messagingSenderId: "870326791826",
+    appId: "1:870326791826:web:14047a85a53168e341c04b"
+  };
+  try {
+    firebase.initializeApp(firebaseConfig);
+    window.db = firebase.firestore();
+    window.db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+  } catch (e) {
+    console.error("Firebase init error:", e);
+  }
+</script>
+</head>
+<body style="margin:0;">
+<div id="root"></div>
+<div id="err-box" style="display:none;position:fixed;top:0;left:0;right:0;z-index:99999;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:10px;white-space:pre-wrap;max-height:60vh;overflow:auto;"></div>
+<script>
+  function showErr(msg) {
+    var box = document.getElementById('err-box');
+    box.style.display = 'block';
+    box.textContent += msg + "\n\n";
+  }
+  window.addEventListener('error', function (e) {
+    showErr('Ошибка: ' + e.message + ' (' + (e.filename || '') + ':' + e.lineno + ')');
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    showErr('Promise error: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+  });
+</script>
+
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+
+<script>
+const{useState,useEffect,useRef,useCallback}=React;function Camera({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("path",{d:"M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"}),React.createElement("circle",{cx:"12",cy:"13",r:"3.5"}))}function Plus({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("path",{d:"M12 5v14M5 12h14"}))}function Trash2({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("path",{d:"M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M18 6l-1 14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 6"}),React.createElement("line",{x1:"10",y1:"11",x2:"10",y2:"17"}),React.createElement("line",{x1:"14",y1:"11",x2:"14",y2:"17"}))}function X({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("path",{d:"M18 6 6 18M6 6l12 12"}))}function Undo2({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("path",{d:"M9 14 4 9l5-5"}),React.createElement("path",{d:"M4 9h10.5A5.5 5.5 0 0 1 20 14.5v0A5.5 5.5 0 0 1 14.5 20H11"}))}function Check({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2.4",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("path",{d:"M5 12l5 5L20 7"}))}function ImageOff({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("path",{d:"M21 15V6a1 1 0 0 0-1-1H9"}),React.createElement("path",{d:"M3 9v9a1 1 0 0 0 1 1h14"}),React.createElement("circle",{cx:"9",cy:"9",r:"2"}),React.createElement("path",{d:"M3 3l18 18"}))}function Store({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("path",{d:"M3 21V10l9-6 9 6v11H3z"}),React.createElement("path",{d:"M9 21v-7h6v7"}))}function Banknote({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("rect",{x:"2",y:"6",width:"20",height:"12",rx:"2"}),React.createElement("circle",{cx:"12",cy:"12",r:"3"}),React.createElement("path",{d:"M6 9v0M18 15v0"}))}function CreditCard({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("rect",{x:"2",y:"5",width:"20",height:"14",rx:"2"}),React.createElement("line",{x1:"2",y1:"10",x2:"22",y2:"10"}))}function Receipt({size:i=20,style:n}){return React.createElement("svg",{width:i,height:i,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2",strokeLinecap:"round",strokeLinejoin:"round",style:n},React.createElement("path",{d:"M6 2h12v18l-2-1-2 1-2-1-2 1-2-1-2 1V2z"}),React.createElement("line",{x1:"9",y1:"7",x2:"15",y2:"7"}),React.createElement("line",{x1:"9",y1:"11",x2:"15",y2:"11"}))}const CURRENCY="\u0441\u0443\u043C";function formatMoney(i){return(Number(i)||0).toLocaleString("ru-RU")+" "+CURRENCY}function fmtDate(i){return new Date(i).toLocaleDateString("ru-RU",{day:"2-digit",month:"long",year:"numeric"})}function fmtTime(i){return new Date(i).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}function dayKey(i){const n=new Date(i);return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")}function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}function resizeImage(i,n=460,c=.72){return new Promise((C,h)=>{const x=new FileReader;x.onerror=()=>h(new Error("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u0442\u044C \u0444\u0430\u0439\u043B")),x.onload=()=>{const v=new Image;v.onerror=()=>h(new Error("\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0438\u0437\u043E\u0431\u0440\u0430\u0436\u0435\u043D\u0438\u0435")),v.onload=()=>{let{width:d,height:m}=v;d>m&&d>n?(m=Math.round(m*n/d),d=n):m>n&&(d=Math.round(d*n/m),m=n);const p=document.createElement("canvas");p.width=d,p.height=m,p.getContext("2d").drawImage(v,0,0,d,m),C(p.toDataURL("image/jpeg",c))},v.src=x.result},x.readAsDataURL(i)})}async function retry(fn,n){n=n||8;for(let i=0;;i++){try{return await fn()}catch(e){if(i>=n-1)throw e;await new Promise(r=>setTimeout(r,1500*(i+1)))}}}
+async function commitOps(ops){for(let i=0;i<ops.length;i+=100){const b=window.db.batch();ops.slice(i,i+100).forEach(f=>f(b));await b.commit()}}
+function syncCol(name,oldArr,newArr){const oldM={},newIds={},ops=[];(oldArr||[]).forEach(x=>{oldM[x.id]=JSON.stringify(x)});newArr.forEach(x=>{newIds[x.id]=1;if(oldM[x.id]!==JSON.stringify(x))ops.push(b=>b.set(window.db.collection(name).doc(x.id),x))});(oldArr||[]).forEach(x=>{if(!newIds[x.id])ops.push(b=>b.delete(window.db.collection(name).doc(x.id)))});return commitOps(ops)}
+async function migrateLegacy(){const db=window.db,meta=db.collection("kassa").doc("meta"),m=await retry(()=>meta.get());if(m.exists&&m.data().migrated)return;const old=await retry(()=>db.collection("kassa").doc("store").get()),o=old.exists?(old.data()||{}):{},prods=(o.products||[]).filter(x=>x&&x.id),sales=(o.sales||[]).filter(x=>x&&x.id),pm={};prods.forEach(x=>{pm[x.id]=1});const ops=[];prods.forEach(x=>{const z=JSON.parse(JSON.stringify(x));ops.push(b=>b.set(db.collection("products").doc(z.id),z))});sales.forEach(s=>{const z=JSON.parse(JSON.stringify(s));if(pm[z.productId])z.photo="";ops.push(b=>b.set(db.collection("sales").doc(z.id),z))});await commitOps(ops);await meta.set({migrated:true,at:Date.now(),products:prods.length,sales:sales.length})}
+
+function mkIcon(children, sw) {
+  return function Icon({ size = 20, style }) {
+    return /* @__PURE__ */ React.createElement(
+      "svg",
+      {
+        width: size,
+        height: size,
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth: sw || 2,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        style
+      },
+      children
+    );
+  };
+}
+const Search = mkIcon(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("circle", { cx: "11", cy: "11", r: "7" }), /* @__PURE__ */ React.createElement("path", { d: "M20 20l-3.5-3.5" })));
+const Shirt = mkIcon(/* @__PURE__ */ React.createElement("path", { d: "M8 3 3 6l2 4 3-1v11h8V9l3 1 2-4-5-3a4 4 0 0 1-8 0z" }), 1.8);
+const TagIcon = mkIcon(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("path", { d: "M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9z" }), /* @__PURE__ */ React.createElement("circle", { cx: "8", cy: "8", r: "1.4" })), 1.8);
+const Wallet = mkIcon(/* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("path", { d: "M3 7a2 2 0 0 1 2-2h13v4" }), /* @__PURE__ */ React.createElement("path", { d: "M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z" }), /* @__PURE__ */ React.createElement("circle", { cx: "16.5", cy: "14.5", r: "1.2" })));
+const ChevL = mkIcon(/* @__PURE__ */ React.createElement("path", { d: "M15 5l-7 7 7 7" }), 2.4);
+const ChevR = mkIcon(/* @__PURE__ */ React.createElement("path", { d: "M9 5l7 7-7 7" }), 2.4);
+const LIMIT = 15e3;
+const SEC = {
+  clothes: { label: "Одежда", sub: "выше 15 000 " + CURRENCY },
+  cheap: { label: "5 · 10 · 15 тыс", sub: "до 15 000 " + CURRENCY }
+};
+const DAY = 864e5;
+const secOf = (price) => Number(price) > LIMIT ? "clothes" : "cheap";
+const amountOf = (s) => s.total != null ? s.total : s.price;
+const listOf = (s) => s.listPrice != null ? s.listPrice : s.price;
+const saleSec = (s) => secOf(listOf(s));
+const discOf = (s) => Math.max(0, Math.round(listOf(s) * (s.qty || 1) - amountOf(s)));
+const isDisc = (s) => discOf(s) > 0;
+const num0 = (v) => {
+  const n = parseFloat(String(v).replace(/\s/g, "").replace(",", "."));
+  return isFinite(n) ? n : null;
+};
+const discPct = (s) => {
+  const full = listOf(s) * (s.qty || 1);
+  return full > 0 ? Math.round(discOf(s) / full * 100) : 0;
+};
+const isDebt = (s) => s.payMethod === "debt";
+const isUnpaid = (s) => isDebt(s) && !s.paid;
+const receivedSum = (list) => list.reduce((a, s) => isUnpaid(s) ? a : a + amountOf(s), 0);
+const unpaidSum = (list) => list.reduce((a, s) => isUnpaid(s) ? a + amountOf(s) : a, 0);
+function monthKey(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+function fmtMonth(key) {
+  const [y, m] = key.split("-");
+  const s = new Date(+y, +m - 1, 1).toLocaleDateString("ru-RU", { month: "long", year: "numeric" }).replace(/\s*г\.?$/, "");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function startOfDay(ts) {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+function daysAgo(ts) {
+  return Math.round((startOfDay(Date.now()) - startOfDay(ts)) / DAY);
+}
+function agoText(n) {
+  return n <= 0 ? "сегодня" : n === 1 ? "вчера" : n + " дн. назад";
+}
+function priceMatches(price, t) {
+  t = t.toLowerCase().replace(/\s+/g, "");
+  const k = t.match(/^(\d+(?:[.,]\d+)?)(к|k|тыс\.?|тысяч|тысячи)$/);
+  if (k) return Number(price) === Math.round(parseFloat(k[1].replace(",", ".")) * 1e3);
+  if (/^\d+$/.test(t)) {
+    const n = parseInt(t, 10);
+    if (n < 1e3) return Number(price) === n * 1e3;
+    return String(Math.round(price)).includes(t);
+  }
+  return false;
+}
+function matchProduct(p, q) {
+  const t = q.trim().toLowerCase();
+  if (!t) return true;
+  return (p.name || "").toLowerCase().includes(t) || priceMatches(p.price, t);
+}
+function stockOf(p) {
+  return p.sizes && p.sizes.length ? p.sizes.reduce((a, t) => a + (t.qty || 0), 0) : typeof p.stock === "number" ? p.stock : 0;
+}
+function tracked(p) {
+  return !!(p.sizes && p.sizes.length) || typeof p.stock === "number";
+}
+function SearchBox({ value, onChange, placeholder }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "searchbox" }, /* @__PURE__ */ React.createElement("span", { className: "sicon" }, /* @__PURE__ */ React.createElement(Search, { size: 17 })), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "search",
+      value,
+      onChange: (e) => onChange(e.target.value),
+      placeholder: placeholder || "Название или цена (10 = 10 000)",
+      autoComplete: "off",
+      enterKeyHint: "search"
+    }
+  ), value && /* @__PURE__ */ React.createElement("button", { className: "sclear", onClick: () => onChange(""), "aria-label": "Очистить" }, /* @__PURE__ */ React.createElement(X, { size: 16 })));
+}
+function Chips({ items, value, onChange }) {
+  return /* @__PURE__ */ React.createElement("div", { className: "chips" }, items.map((it) => /* @__PURE__ */ React.createElement("button", { key: String(it.id), className: `filterbtn ${it.tone || ""} ${value === it.id ? "active" : ""}`, onClick: () => onChange(it.id) }, it.label)));
+}
+function PayBadge({ s }) {
+  if (isDebt(s)) {
+    return /* @__PURE__ */ React.createElement("span", { className: `paybadge ${s.paid ? "debt-green" : "debt-red"}` }, /* @__PURE__ */ React.createElement(Wallet, { size: 11 }));
+  }
+  return /* @__PURE__ */ React.createElement("span", { className: `paybadge ${s.payMethod}` }, s.payMethod === "cash" ? /* @__PURE__ */ React.createElement(Banknote, { size: 11 }) : /* @__PURE__ */ React.createElement(CreditCard, { size: 11 }));
+}
+function SaleRow({ s, onOpen, showDate }) {
+  const debt = isDebt(s);
+  return /* @__PURE__ */ React.createElement("div", { className: `saleitem ${debt ? s.paid ? "is-paid" : "is-unpaid" : ""}`, onClick: () => onOpen(s) }, /* @__PURE__ */ React.createElement("span", { className: "smain" }, /* @__PURE__ */ React.createElement("span", { className: "sname" }, s.qty > 1 ? `${s.qty} × ` : "", s.name), /* @__PURE__ */ React.createElement("span", { className: "stime" }, showDate ? fmtDate(s.ts) + ", " : "", fmtTime(s.ts)), isDisc(s) && /* @__PURE__ */ React.createElement("span", { className: "sdisc" }, "Скидка −", formatMoney(discOf(s)), " (было ", formatMoney(listOf(s) * (s.qty || 1)), ")"), debt && /* @__PURE__ */ React.createElement("span", { className: "sdebtor" }, s.debtor || "Без имени", " · ", s.paid ? "оплачено" : "не оплачено")), /* @__PURE__ */ React.createElement("span", { className: "saleitem-right" }, /* @__PURE__ */ React.createElement(PayBadge, { s }), /* @__PURE__ */ React.createElement("span", { className: "sprice num" }, formatMoney(amountOf(s)))));
+}
+function Kassa() {
+  const [tab, setTab] = useState("sell");
+  const [products, setProducts] = useState([]);
+  const [sales, setSales] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [err, setErr] = useState("");
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
+  const [editId, setEditId] = useState(null);
+  const [fPhoto, setFPhoto] = useState("");
+  const [fName, setFName] = useState("");
+  const [fDesc, setFDesc] = useState("");
+  const [fPrice, setFPrice] = useState("");
+  const [fCost, setFCost] = useState("");
+  const [fUploading, setFUploading] = useState(false);
+  const fileRef = useRef(null);
+  const [fHasSizes, setFHasSizes] = useState(false);
+  const [fSizes, setFSizes] = useState([]);
+  const [fSizeName, setFSizeName] = useState("");
+  const [fSizeQty, setFSizeQty] = useState("");
+  const [fStock, setFStock] = useState("");
+  const [sellSec, setSellSec] = useState(null);
+  const [tier, setTier] = useState("all");
+  const [sellQ, setSellQ] = useState("");
+  const [sel, setSel] = useState(null);
+  const [qty, setQty] = useState(1);
+  const [pay, setPay] = useState(null);
+  const [size, setSize] = useState(null);
+  const [debtor, setDebtor] = useState("");
+  const [custom, setCustom] = useState(null);
+  const [prodQ, setProdQ] = useState("");
+  const [stockQ, setStockQ] = useState("");
+  const [stockView, setStockView] = useState("all");
+  const [stockDetail, setStockDetail] = useState(null);
+  const [sdName, setSdName] = useState("");
+  const [sdPrice, setSdPrice] = useState("");
+  const [sdCost, setSdCost] = useState("");
+  const [sdStock, setSdStock] = useState("");
+  const [sdSizes, setSdSizes] = useState([]);
+  const importRef = useRef(null);
+  const [anDays, setAnDays] = useState(14);
+  const [anView, setAnView] = useState("fast");
+  const [anSec, setAnSec] = useState("all");
+  const [repPeriod, setRepPeriod] = useState("today");
+  const [repSec, setRepSec] = useState("all");
+  const [repMonth, setRepMonth] = useState(monthKey(Date.now()));
+  const [debtFilter, setDebtFilter] = useState("unpaid");
+  const [debtQ, setDebtQ] = useState("");
+  const [receiptId, setReceiptId] = useState(null);
+  const [fixOpen, setFixOpen] = useState(false);
+  const [fixOff, setFixOff] = useState({});
+  const [fixOrphans, setFixOrphans] = useState(true);
+  useEffect(() => {
+    try {
+      localStorage.removeItem("kassa_cache_v2");
+    } catch (e) {
+    }
+    try {
+      const c = JSON.parse(localStorage.getItem("kassa_cache_v3") || "null");
+      if (c) {
+        window.__prod = c.products || [];
+        window.__sales = c.sales || [];
+        setProducts(window.__prod);
+        setSales(window.__sales);
+        setLoaded(true);
+      }
+    } catch (e) {
+    }
+    if (!window.db) {
+      setErr("Firebase не инициализирован — проверьте подключение.");
+      setLoaded(true);
+      return;
+    }
+    let stop = false;
+    const unsubs = [];
+    const timer = setTimeout(() => setLoaded(true), 4e3);
+    const saveCache = () => {
+      const P = window.__prod || [], S = window.__sales || [];
+      try {
+        localStorage.setItem("kassa_cache_v3", JSON.stringify({ products: P, sales: S }));
+      } catch (e) {
+        try {
+          localStorage.setItem("kassa_cache_v3", JSON.stringify({ products: P.map((z) => ({ ...z, photo: "" })), sales: S }));
+        } catch (e2) {
+        }
+      }
+    };
+    const byId = (a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    const listen = (name, setter, key, label) => window.db.collection(name).onSnapshot(
+      (s) => {
+        if (s.metadata.fromCache && s.empty && (window[key] || []).length) return;
+        clearTimeout(timer);
+        const l = s.docs.map((z) => z.data()).sort(byId);
+        window[key] = l;
+        setter(l);
+        setErr("");
+        setLoaded(true);
+        saveCache();
+      },
+      (e) => {
+        clearTimeout(timer);
+        setErr("Не удалось загрузить " + label + ": " + e.message);
+        setLoaded(true);
+      }
+    );
+    setErr("Подключаюсь к базе…");
+    migrateLegacy().then(() => {
+      if (stop) return;
+      window.__ready = true;
+      unsubs.push(listen("products", setProducts, "__prod", "товары"), listen("sales", setSales, "__sales", "продажи"));
+    }).catch((e) => {
+      clearTimeout(timer);
+      setErr("Не удалось подготовить базу: " + e.message);
+      setLoaded(true);
+    });
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+      unsubs.forEach((u) => u());
+    };
+  }, []);
+  const clone = (e) => JSON.parse(JSON.stringify(e));
+  const saveProducts = useCallback((next) => {
+    if (!(window.db && window.__ready)) {
+      setErr("Нет связи с базой, изменения не сохранены. Обновите страницу.");
+      return;
+    }
+    next = clone(next);
+    const old = window.__prod || [];
+    window.__prod = next;
+    setProducts(next);
+    syncCol("products", old, next).then(() => setErr(""), (e) => setErr("Не удалось сохранить товары: " + e.message));
+  }, []);
+  const saveSales = useCallback((next) => {
+    if (!(window.db && window.__ready)) {
+      setErr("Нет связи с базой, изменения не сохранены. Обновите страницу.");
+      return;
+    }
+    next = clone(next);
+    const old = window.__sales || [];
+    window.__sales = next;
+    setSales(next);
+    syncCol("sales", old, next).then(() => setErr(""), (e) => setErr("Не удалось сохранить продажу: " + e.message));
+  }, []);
+  function showToast(msg) {
+    setToast(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 1800);
+  }
+  function resetForm() {
+    setEditId(null);
+    setFPhoto("");
+    setFName("");
+    setFDesc("");
+    setFPrice("");
+    setFCost("");
+    setFHasSizes(false);
+    setFSizes([]);
+    setFSizeName("");
+    setFSizeQty("");
+    setFStock("");
+  }
+  function startEdit(p) {
+    setEditId(p.id);
+    setFPhoto(p.photo || "");
+    setFName(p.name);
+    setFDesc(p.description || "");
+    setFPrice(String(p.price));
+    setFCost(typeof p.cost === "number" ? String(p.cost) : "");
+    setFHasSizes(!!(p.sizes && p.sizes.length));
+    setFSizes(p.sizes || []);
+    setFSizeName("");
+    setFSizeQty("");
+    setFStock(typeof p.stock === "number" ? String(p.stock) : "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  function addSize() {
+    const nm = fSizeName.trim(), q = parseInt(fSizeQty, 10);
+    if (!nm || !isFinite(q) || q < 0) return;
+    setFSizes((arr) => {
+      const i = arr.findIndex((s) => s.size === nm);
+      if (i >= 0) {
+        const c = [...arr];
+        c[i] = { size: nm, qty: q };
+        return c;
+      }
+      return [...arr, { size: nm, qty: q }];
+    });
+    setFSizeName("");
+    setFSizeQty("");
+  }
+  async function onPhoto(e) {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    setFUploading(true);
+    try {
+      setFPhoto(await resizeImage(f));
+    } catch (x) {
+      setErr("Не удалось обработать фото.");
+    } finally {
+      setFUploading(false);
+    }
+  }
+  function submitProduct(e) {
+    e.preventDefault();
+    const name = fName.trim(), price = parseFloat(fPrice.replace(",", "."));
+    if (!name || !isFinite(price) || price < 0) return;
+    const sizes = fHasSizes ? fSizes : [];
+    const stock = fHasSizes || fStock.trim() === "" ? void 0 : Math.max(0, parseInt(fStock, 10) || 0);
+    const cost = fCost.trim() === "" ? void 0 : num0(fCost) == null ? void 0 : Math.max(0, num0(fCost));
+    if (editId) {
+      saveProducts(products.map((p) => p.id === editId ? { ...p, name, description: fDesc.trim(), price, cost, photo: fPhoto, sizes, stock } : p));
+    } else {
+      saveProducts([...products, { id: newId(), name, description: fDesc.trim(), price, cost, photo: fPhoto, sizes, stock, createdAt: Date.now() }]);
+    }
+    resetForm();
+  }
+  function openStock(p) {
+    setStockDetail(p);
+    setSdName(p.name);
+    setSdPrice(String(p.price));
+    setSdCost(typeof p.cost === "number" ? String(p.cost) : "");
+    setSdStock(typeof p.stock === "number" ? String(p.stock) : "");
+    setSdSizes((p.sizes || []).map((x) => ({ ...x })));
+  }
+  function saveStock() {
+    const p = stockDetail;
+    const price = num0(sdPrice);
+    if (!p || !sdName.trim() || price == null || price < 0) return;
+    const cost = sdCost.trim() === "" ? void 0 : num0(sdCost) == null ? void 0 : Math.max(0, num0(sdCost));
+    const hasSizes = sdSizes.length > 0;
+    const stock = hasSizes || sdStock.trim() === "" ? void 0 : Math.max(0, parseInt(sdStock, 10) || 0);
+    const sizes = sdSizes.map((x) => ({ size: x.size, qty: Math.max(0, parseInt(x.qty, 10) || 0) }));
+    saveProducts(products.map((t) => t.id === p.id ? { ...t, name: sdName.trim(), price, cost, stock, sizes: hasSizes ? sizes : t.sizes } : t));
+    setStockDetail(null);
+    showToast("Сохранено: " + sdName.trim());
+  }
+  function exportBackup() {
+    const data = { app: "kassa", version: 3, exportedAt: Date.now(), products, sales };
+    const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "kassa-backup-" + dayKey(Date.now()) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2e3);
+    showToast("Копия скачана");
+  }
+  function importBackup(e) {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const d = JSON.parse(rd.result);
+        if (!d || !Array.isArray(d.products) || !Array.isArray(d.sales)) throw new Error("bad");
+        if (!window.confirm(`Загрузить из копии: товаров ${d.products.length}, продаж ${d.sales.length}? Совпадающие записи будут заменены, остальные останутся.`)) return;
+        const pi = new Set(d.products.map((x) => x.id)), si = new Set(d.sales.map((x) => x.id));
+        saveProducts([...products.filter((x) => !pi.has(x.id)), ...d.products]);
+        saveSales([...sales.filter((x) => !si.has(x.id)), ...d.sales]);
+        showToast("Данные загружены из копии");
+      } catch (x) {
+        setErr("Файл копии не подходит.");
+      }
+    };
+    rd.readAsText(f);
+  }
+  const LOW = 1e3;
+  function applyPriceFix() {
+    const ids = {};
+    products.forEach((p) => {
+      if (p.price > 0 && p.price < LOW && !fixOff[p.id]) ids[p.id] = true;
+    });
+    const pIds = new Set(products.map((p) => p.id));
+    const nextProducts = products.map((p) => ids[p.id] ? { ...p, price: p.price * 1e3 } : p);
+    const nextSales = sales.map((s) => {
+      const hit = s.price > 0 && s.price < LOW && (ids[s.productId] || fixOrphans && !pIds.has(s.productId));
+      return hit ? { ...s, price: s.price * 1e3, listPrice: s.listPrice != null ? s.listPrice * 1e3 : s.listPrice, total: s.price * 1e3 * (s.qty || 1) } : s;
+    });
+    saveProducts(nextProducts);
+    saveSales(nextSales);
+    setFixOpen(false);
+    showToast("Цены исправлены");
+  }
+  function deleteProduct(id) {
+    saveProducts(products.filter((p) => p.id !== id));
+    if (editId === id) resetForm();
+  }
+  function openSell(p) {
+    setSel(p);
+    setQty(1);
+    setPay(null);
+    setSize(null);
+    setDebtor("");
+    setCustom(null);
+  }
+  function closeSell() {
+    setSel(null);
+    setQty(1);
+    setPay(null);
+    setSize(null);
+    setDebtor("");
+    setCustom(null);
+  }
+  function takeTotal() {
+    if (!sel) return null;
+    if (custom === null) return sel.price * qty;
+    const v = parseFloat(String(custom).replace(/\s/g, "").replace(",", "."));
+    return isFinite(v) && v >= 0 ? v : null;
+  }
+  function confirmSell() {
+    if (!sel || !pay || sel.sizes && sel.sizes.length && !size) return;
+    if (pay === "debt" && !debtor.trim()) return;
+    const total = takeTotal();
+    if (total == null) return;
+    const sale = {
+      id: newId(),
+      productId: sel.id,
+      name: sel.name,
+      photo: "",
+      price: total / qty,
+      listPrice: sel.price,
+      qty,
+      size: size || null,
+      total,
+      payMethod: pay,
+      ts: Date.now(),
+      ...typeof sel.cost === "number" ? { cost: sel.cost } : {}
+    };
+    if (pay === "debt") {
+      sale.debtor = debtor.trim();
+      sale.paid = false;
+      sale.paidAt = null;
+    }
+    saveSales([...sales, sale]);
+    saveProducts(products.map(
+      (t) => t.id !== sel.id ? t : t.sizes && t.sizes.length ? { ...t, sizes: t.sizes.map((o) => o.size === size ? { ...o, qty: Math.max(0, o.qty - qty) } : o) } : typeof t.stock === "number" ? { ...t, stock: Math.max(0, t.stock - qty) } : t
+    ));
+    showToast(pay === "debt" ? `В долг: ${sale.debtor} · ${formatMoney(sale.total)}` : `Продано: ${qty > 1 ? qty + " × " : ""}${sel.name}${size ? " (" + size + ")" : ""} · ${formatMoney(sale.total)}`);
+    closeSell();
+  }
+  function deleteSale(s) {
+    if (!s) return;
+    saveSales(sales.filter((x) => x.id !== s.id));
+    saveProducts(products.map(
+      (t) => t.id !== s.productId ? t : t.sizes && t.sizes.length && s.size ? { ...t, sizes: t.sizes.map((o) => o.size === s.size ? { ...o, qty: o.qty + (s.qty || 1) } : o) } : typeof t.stock === "number" ? { ...t, stock: t.stock + (s.qty || 1) } : t
+    ));
+    showToast("Удалено: " + s.name);
+  }
+  function setPaid(s, paid) {
+    saveSales(sales.map((x) => x.id === s.id ? { ...x, paid, paidAt: paid ? Date.now() : null } : x));
+    showToast(paid ? `Оплачено: ${s.debtor || "долг"}` : "Возвращено в неоплаченные");
+  }
+  const todayKey = dayKey(Date.now());
+  const todaySales = sales.filter((s) => dayKey(s.ts) === todayKey);
+  const todayReceived = receivedSum(todaySales);
+  const todayDebt = unpaidSum(todaySales);
+  const secCount = { clothes: 0, cheap: 0 };
+  products.forEach((p) => {
+    secCount[secOf(p.price)]++;
+  });
+  const debtorNames = [...new Set(sales.filter(isDebt).map((s) => (s.debtor || "").trim()).filter(Boolean))];
+  const soldQty = {};
+  sales.forEach((s) => {
+    soldQty[s.productId] = (soldQty[s.productId] || 0) + (s.qty || 1);
+  });
+  const topList = [...products].filter((p) => soldQty[p.id]).sort((a, b) => (soldQty[b.id] || 0) - (soldQty[a.id] || 0));
+  const outList = products.filter((p) => tracked(p) && stockOf(p) <= 0);
+  const totalInStock = products.reduce((a, p) => a + stockOf(p), 0);
+  const receipt = receiptId ? sales.find((s) => s.id === receiptId) : null;
+  const receiptPhoto = receipt ? receipt.photo || (products.find((p) => p.id === receipt.productId) || {}).photo || "" : "";
+  function renderSell() {
+    const q = sellQ.trim();
+    let list = products;
+    if (sellSec) list = list.filter((p) => secOf(p.price) === sellSec);
+    if (sellSec === "cheap" && tier !== "all") {
+      list = list.filter((p) => {
+        const lo = tier === 5e3 ? -1 : tier === 1e4 ? 5e3 : 1e4;
+        return p.price > lo && p.price <= tier;
+      });
+    }
+    if (q) list = list.filter((p) => matchProduct(p, q));
+    const showRoot = !sellSec && !q;
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "todaybar" }, /* @__PURE__ */ React.createElement("span", { className: "label" }, "Сегодня, ", fmtDate(Date.now())), /* @__PURE__ */ React.createElement("span", { className: "total num" }, formatMoney(todayReceived))), todayDebt > 0 && /* @__PURE__ */ React.createElement("div", { style: { marginTop: -10, marginBottom: 14, textAlign: "right", fontSize: 12.5, fontWeight: 700, color: "var(--danger)" } }, "В долг сегодня: ", /* @__PURE__ */ React.createElement("span", { className: "num" }, formatMoney(todayDebt))), /* @__PURE__ */ React.createElement(SearchBox, { value: sellQ, onChange: setSellQ }), showRoot ? products.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement(ImageOff, { size: 28, style: { opacity: 0.5 } }), /* @__PURE__ */ React.createElement("p", null, "Пока нет товаров. Добавьте их во вкладке «Товары».")) : /* @__PURE__ */ React.createElement("div", { className: "secgrid" }, /* @__PURE__ */ React.createElement("button", { className: "secbtn", onClick: () => {
+      setSellSec("clothes");
+      setTier("all");
+    } }, /* @__PURE__ */ React.createElement("span", { className: "sicn" }, /* @__PURE__ */ React.createElement(Shirt, { size: 32 })), /* @__PURE__ */ React.createElement("span", { className: "stitle" }, SEC.clothes.label), /* @__PURE__ */ React.createElement("span", { className: "ssub" }, SEC.clothes.sub), /* @__PURE__ */ React.createElement("span", { className: "scount" }, secCount.clothes, " шт.")), /* @__PURE__ */ React.createElement("button", { className: "secbtn cheap", onClick: () => {
+      setSellSec("cheap");
+      setTier("all");
+    } }, /* @__PURE__ */ React.createElement("span", { className: "sicn" }, /* @__PURE__ */ React.createElement(TagIcon, { size: 32 })), /* @__PURE__ */ React.createElement("span", { className: "stitle" }, SEC.cheap.label), /* @__PURE__ */ React.createElement("span", { className: "ssub" }, SEC.cheap.sub), /* @__PURE__ */ React.createElement("span", { className: "scount" }, secCount.cheap, " шт."))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "backrow" }, sellSec && /* @__PURE__ */ React.createElement("button", { className: "backbtn", onClick: () => {
+      setSellSec(null);
+      setSellQ("");
+    } }, /* @__PURE__ */ React.createElement(ChevL, { size: 15 }), " Назад"), /* @__PURE__ */ React.createElement("span", { className: "btitle" }, q ? sellSec ? SEC[sellSec].label + " · поиск" : "Результаты поиска" : SEC[sellSec].label)), sellSec === "cheap" && /* @__PURE__ */ React.createElement(
+      Chips,
+      {
+        value: tier,
+        onChange: setTier,
+        items: [{ id: "all", label: "Все" }, { id: 5e3, label: "5 000" }, { id: 1e4, label: "10 000" }, { id: 15e3, label: "15 000" }]
+      }
+    ), list.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement("p", null, q ? "Ничего не найдено." : "В этом разделе пока нет товаров.")) : /* @__PURE__ */ React.createElement("div", { className: "grid" }, list.map((p) => {
+      const tr = tracked(p), st = stockOf(p), out = tr && st <= 0;
+      return /* @__PURE__ */ React.createElement("button", { key: p.id, className: "ptile", onClick: () => !out && openSell(p), disabled: out, style: out ? { opacity: 0.45 } : void 0 }, /* @__PURE__ */ React.createElement("div", { className: "thumb" }, p.photo ? /* @__PURE__ */ React.createElement("img", { src: p.photo, alt: p.name }) : /* @__PURE__ */ React.createElement(ImageOff, { size: 22 })), /* @__PURE__ */ React.createElement("div", { className: "info" }, /* @__PURE__ */ React.createElement("p", { className: "pname" }, p.name), /* @__PURE__ */ React.createElement("span", { className: "tag num" }, formatMoney(p.price)), tr && /* @__PURE__ */ React.createElement("div", { className: `stockbadge ${out ? "out" : ""}` }, out ? "нет в наличии" : `${st} шт.`)));
+    }))), todaySales.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "recent" }, /* @__PURE__ */ React.createElement("h3", null, "Последние продажи сегодня"), todaySales.slice(-5).reverse().map((s) => /* @__PURE__ */ React.createElement("div", { className: "recent-row", key: s.id }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "rname" }, s.qty > 1 ? `${s.qty} × ` : "", s.name), /* @__PURE__ */ React.createElement("span", { className: "rtime" }, fmtTime(s.ts)), isDebt(s) && /* @__PURE__ */ React.createElement("span", { className: `rsub ${s.paid ? "good" : "bad"}` }, s.debtor, " · ", s.paid ? "оплачено" : "долг")), /* @__PURE__ */ React.createElement("span", { className: "tag num" }, formatMoney(amountOf(s)))))));
+  }
+  function renderProducts() {
+    const pv = parseFloat(fPrice.replace(",", "."));
+    const list = products.filter((p) => matchProduct(p, prodQ));
+    const lowCount = products.filter((p) => p.price > 0 && p.price < LOW).length;
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, lowCount > 0 && /* @__PURE__ */ React.createElement("div", { className: "fixbanner" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("b", null, "У ", lowCount, " ", lowCount === 1 ? "товара" : "товаров", " цена меньше 1 000."), /* @__PURE__ */ React.createElement("span", null, " Возможно, пропали нули (5 вместо 5 000).")), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", type: "button", onClick: () => {
+      setFixOff({});
+      setFixOpen(true);
+    } }, "Исправить")), /* @__PURE__ */ React.createElement("form", { className: "pform", onSubmit: submitProduct }, /* @__PURE__ */ React.createElement("h2", null, editId ? "Изменить товар" : "Новый товар"), /* @__PURE__ */ React.createElement("div", { className: "formrow" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("input", { type: "file", accept: "image/*", capture: "environment", ref: fileRef, onChange: onPhoto, hidden: true }), /* @__PURE__ */ React.createElement("div", { className: "photopick", onClick: () => fileRef.current && fileRef.current.click() }, fUploading ? "Загрузка…" : fPhoto ? /* @__PURE__ */ React.createElement("img", { src: fPhoto, alt: "Фото товара" }) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Camera, { size: 20 }), "Фото"))), /* @__PURE__ */ React.createElement("div", { className: "formfields" }, /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "pname" }, "Название"), /* @__PURE__ */ React.createElement("input", { id: "pname", value: fName, onChange: (e) => setFName(e.target.value), placeholder: "Например: Футболка белая", required: true })), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "pprice" }, "Цена, ", CURRENCY), /* @__PURE__ */ React.createElement("input", { id: "pprice", value: fPrice, onChange: (e) => setFPrice(e.target.value), placeholder: "0", inputMode: "decimal", required: true }), isFinite(pv) && fPrice.trim() !== "" && /* @__PURE__ */ React.createElement("div", { className: "pricehint" }, "Раздел: ", SEC[secOf(pv)].label)), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "pcost" }, "Приходная цена (за сколько купили), ", CURRENCY), /* @__PURE__ */ React.createElement("input", { id: "pcost", value: fCost, onChange: (e) => setFCost(e.target.value), placeholder: "Необязательно", inputMode: "decimal" }), isFinite(pv) && num0(fCost) != null && /* @__PURE__ */ React.createElement("div", { className: "pricehint" }, "Прибыль с 1 шт.: ", formatMoney(pv - num0(fCost)))))), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "pdesc" }, "Описание"), /* @__PURE__ */ React.createElement("textarea", { id: "pdesc", value: fDesc, onChange: (e) => setFDesc(e.target.value), placeholder: "Необязательно" })), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { className: "checkfield" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: fHasSizes, onChange: (e) => setFHasSizes(e.target.checked) }), " Есть размеры")), fHasSizes ? /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", null, "Размеры и остатки"), /* @__PURE__ */ React.createElement("div", { className: "sizeaddrow" }, /* @__PURE__ */ React.createElement("input", { value: fSizeName, onChange: (e) => setFSizeName(e.target.value), placeholder: "Размер: S, M, 42…" }), /* @__PURE__ */ React.createElement("input", { value: fSizeQty, onChange: (e) => setFSizeQty(e.target.value), placeholder: "Кол-во", inputMode: "numeric" }), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-ghost", onClick: addSize }, /* @__PURE__ */ React.createElement(Plus, { size: 14 }))), fSizes.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sizelist" }, fSizes.map((s) => /* @__PURE__ */ React.createElement("span", { key: s.size, className: "sizechip" }, s.size, ": ", s.qty, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setFSizes((a) => a.filter((t) => t.size !== s.size)), "aria-label": "Удалить размер" }, /* @__PURE__ */ React.createElement(X, { size: 11 })))))) : /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "pstock" }, "Остаток, шт."), /* @__PURE__ */ React.createElement("input", { id: "pstock", value: fStock, onChange: (e) => setFStock(e.target.value), placeholder: "Не отслеживать", inputMode: "numeric" })), /* @__PURE__ */ React.createElement("div", { className: "formbtns" }, /* @__PURE__ */ React.createElement("button", { type: "submit", className: "btn btn-primary" }, /* @__PURE__ */ React.createElement(Check, { size: 15 }), " ", editId ? "Сохранить" : "Добавить товар"), editId && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn btn-ghost", onClick: resetForm }, /* @__PURE__ */ React.createElement(X, { size: 15 }), " Отмена"))), /* @__PURE__ */ React.createElement(SearchBox, { value: prodQ, onChange: setProdQ }), /* @__PURE__ */ React.createElement("div", { className: "plist" }, list.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement("p", null, prodQ ? "Ничего не найдено." : "Список товаров пуст.")) : list.map((p) => /* @__PURE__ */ React.createElement("div", { className: "prow", key: p.id }, /* @__PURE__ */ React.createElement("div", { className: "rthumb" }, p.photo ? /* @__PURE__ */ React.createElement("img", { src: p.photo, alt: p.name }) : /* @__PURE__ */ React.createElement(ImageOff, { size: 16 })), /* @__PURE__ */ React.createElement("div", { className: "rinfo" }, /* @__PURE__ */ React.createElement("p", { className: "rname" }, p.name), /* @__PURE__ */ React.createElement("p", { className: "rdesc" }, /* @__PURE__ */ React.createElement("span", { className: `secmark ${secOf(p.price)}` }, SEC[secOf(p.price)].label), formatMoney(p.price), tracked(p) && ` · ${stockOf(p) <= 0 ? "нет в наличии" : stockOf(p) + " шт."}`)), /* @__PURE__ */ React.createElement("div", { className: "ractions" }, /* @__PURE__ */ React.createElement("button", { className: "icon-btn", onClick: () => startEdit(p), "aria-label": "Изменить" }, /* @__PURE__ */ React.createElement(Plus, { size: 14, style: { transform: "rotate(45deg)" } })), /* @__PURE__ */ React.createElement("button", { className: "icon-btn danger", onClick: () => deleteProduct(p.id), "aria-label": "Удалить" }, /* @__PURE__ */ React.createElement(Trash2, { size: 14 })))))));
+  }
+  function renderStock() {
+    const base = stockView === "top" ? topList : stockView === "out" ? outList : products;
+    const list = base.filter((p) => matchProduct(p, stockQ));
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "stocktopgrid" }, /* @__PURE__ */ React.createElement("button", { className: `stockcard ${stockView === "top" ? "active" : ""}`, onClick: () => setStockView("top") }, /* @__PURE__ */ React.createElement("span", { className: "stockcard-num num" }, topList.length), /* @__PURE__ */ React.createElement("span", { className: "stockcard-label" }, "Топ продажи")), /* @__PURE__ */ React.createElement("button", { className: `stockcard ${stockView === "out" ? "active" : ""}`, onClick: () => setStockView("out") }, /* @__PURE__ */ React.createElement("span", { className: "stockcard-num num" }, outList.length), /* @__PURE__ */ React.createElement("span", { className: "stockcard-label" }, "Не осталось")), /* @__PURE__ */ React.createElement("button", { className: `stockcard ${stockView === "all" ? "active" : ""}`, onClick: () => setStockView("all") }, /* @__PURE__ */ React.createElement("span", { className: "stockcard-num num" }, totalInStock), /* @__PURE__ */ React.createElement("span", { className: "stockcard-label" }, "В наличии"))), /* @__PURE__ */ React.createElement(SearchBox, { value: stockQ, onChange: setStockQ }), list.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement("p", null, stockQ ? "Ничего не найдено." : stockView === "out" ? "Нет товаров, которые закончились." : stockView === "top" ? "Пока нет продаж." : "Список товаров пуст.")) : /* @__PURE__ */ React.createElement("div", { className: "plist" }, list.map((p) => {
+      const tr = tracked(p), st = stockOf(p);
+      return /* @__PURE__ */ React.createElement("div", { className: "prow", key: p.id, onClick: () => openStock(p), style: { cursor: "pointer" } }, /* @__PURE__ */ React.createElement("div", { className: "rthumb" }, p.photo ? /* @__PURE__ */ React.createElement("img", { src: p.photo, alt: p.name }) : /* @__PURE__ */ React.createElement(ImageOff, { size: 16 })), /* @__PURE__ */ React.createElement("div", { className: "rinfo" }, /* @__PURE__ */ React.createElement("p", { className: "rname" }, p.name), /* @__PURE__ */ React.createElement("p", { className: "rdesc" }, stockView === "top" ? `Продано: ${soldQty[p.id] || 0} шт.` : tr ? st <= 0 ? "Нет в наличии" : `${st} шт.` : "Не отслеживается")));
+    })));
+  }
+  function renderAnalysis() {
+    const now = Date.now();
+    const from = now - anDays * DAY;
+    const rows = products.filter((p) => anSec === "all" || secOf(p.price) === anSec).map((p) => {
+      const ps = sales.filter((s) => s.productId === p.id);
+      const inPeriod = ps.filter((s) => s.ts >= from).reduce((a, s) => a + (s.qty || 1), 0);
+      const last = ps.reduce((m, s) => Math.max(m, s.ts), 0);
+      return { p, inPeriod, last, total: ps.reduce((a, s) => a + (s.qty || 1), 0) };
+    });
+    const fast = rows.filter((r) => r.inPeriod > 0).sort((a, b) => b.inPeriod - a.inPeriod || b.last - a.last);
+    const slow = rows.filter((r) => r.inPeriod === 0 && (!tracked(r.p) || stockOf(r.p) > 0)).sort((a, b) => {
+      if (!a.last && !b.last) return (a.p.createdAt || 0) - (b.p.createdAt || 0);
+      if (!a.last) return -1;
+      if (!b.last) return 1;
+      return a.last - b.last;
+    });
+    const list = anView === "fast" ? fast : slow;
+    const maxQ = fast.length ? fast[0].inPeriod : 1;
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "anintro" }, "Сайт сам считает продажи за выбранный срок. ", /* @__PURE__ */ React.createElement("b", null, "Быстро идут"), " — товары, которые продавались за этот срок.", /* @__PURE__ */ React.createElement("b", null, " Залежались"), " — те, что не продавались ни разу за этот срок (но ещё есть в наличии)."), /* @__PURE__ */ React.createElement("div", { className: "chips" }, [7, 14, 30, 60].map((d) => /* @__PURE__ */ React.createElement("button", { key: d, className: `filterbtn ${anDays === d ? "active" : ""}`, onClick: () => setAnDays(d) }, d, " дн."))), /* @__PURE__ */ React.createElement(
+      Chips,
+      {
+        value: anSec,
+        onChange: setAnSec,
+        items: [{ id: "all", label: "Все" }, { id: "clothes", label: SEC.clothes.label }, { id: "cheap", label: SEC.cheap.label }]
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "stocktopgrid", style: { gridTemplateColumns: "1fr 1fr" } }, /* @__PURE__ */ React.createElement("button", { className: `stockcard ${anView === "fast" ? "active" : ""}`, style: { aspectRatio: "auto", padding: "16px 8px" }, onClick: () => setAnView("fast") }, /* @__PURE__ */ React.createElement("span", { className: "stockcard-num num good" }, fast.length), /* @__PURE__ */ React.createElement("span", { className: "stockcard-label" }, "Быстро идут")), /* @__PURE__ */ React.createElement("button", { className: `stockcard ${anView === "slow" ? "active" : ""}`, style: { aspectRatio: "auto", padding: "16px 8px" }, onClick: () => setAnView("slow") }, /* @__PURE__ */ React.createElement("span", { className: "stockcard-num num bad" }, slow.length), /* @__PURE__ */ React.createElement("span", { className: "stockcard-label" }, "Залежались"))), list.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement("p", null, anView === "fast" ? `За ${anDays} дн. продаж пока нет.` : "Залежавшихся товаров нет — всё продаётся.")) : /* @__PURE__ */ React.createElement("div", { className: "plist" }, list.map(({ p, inPeriod, last, total }) => /* @__PURE__ */ React.createElement("div", { className: `prow anrow ${anView}`, key: p.id }, /* @__PURE__ */ React.createElement("div", { className: "rthumb" }, p.photo ? /* @__PURE__ */ React.createElement("img", { src: p.photo, alt: p.name }) : /* @__PURE__ */ React.createElement(ImageOff, { size: 16 })), /* @__PURE__ */ React.createElement("div", { className: "rinfo" }, /* @__PURE__ */ React.createElement("p", { className: "rname" }, p.name), /* @__PURE__ */ React.createElement("p", { className: "rdesc" }, /* @__PURE__ */ React.createElement("span", { className: `secmark ${secOf(p.price)}` }, SEC[secOf(p.price)].label), formatMoney(p.price), tracked(p) && ` · осталось ${stockOf(p)} шт.`), anView === "fast" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "rdesc good", style: { fontWeight: 700 } }, "Продано ", inPeriod, " шт. за ", anDays, " дн. · последняя ", agoText(daysAgo(last))), /* @__PURE__ */ React.createElement("div", { className: "anbar" }, /* @__PURE__ */ React.createElement("i", { style: { width: Math.max(6, Math.round(inPeriod / maxQ * 100)) + "%" } }))) : /* @__PURE__ */ React.createElement("p", { className: "rdesc bad", style: { fontWeight: 700 } }, last ? `Последняя продажа: ${agoText(daysAgo(last))} (всего продано ${total} шт.)` : `Ещё не продавался${p.createdAt ? ` · лежит ${Math.max(0, daysAgo(p.createdAt))} дн.` : ""}`))))));
+  }
+  function renderReports() {
+    const periods = [
+      { id: "today", label: "Сегодня" },
+      { id: "month", label: "Месяц" },
+      { id: "all", label: "Всё время" },
+      { id: "debt", label: "Долг", tone: "red" }
+    ];
+    const unpaidAll = unpaidSum(sales);
+    const head = /* @__PURE__ */ React.createElement("div", { className: "chips", style: { marginBottom: 14 } }, periods.map((p) => /* @__PURE__ */ React.createElement("button", { key: p.id, className: `filterbtn ${p.tone || ""} ${repPeriod === p.id ? "active" : ""}`, onClick: () => setRepPeriod(p.id) }, p.label, p.id === "debt" && unpaidAll > 0 ? " •" : "")));
+    if (repPeriod === "debt") {
+      const all = sales.filter(isDebt).sort((a, b) => b.ts - a.ts);
+      const q = debtQ.trim().toLowerCase();
+      const byName = (s) => !q || (s.debtor || "").toLowerCase().includes(q) || (s.name || "").toLowerCase().includes(q);
+      const unpaidCount = all.filter((s) => !s.paid).length;
+      const paidCount = all.length - unpaidCount;
+      const list = all.filter(byName).filter((s) => debtFilter === "all" || (debtFilter === "unpaid" ? !s.paid : s.paid));
+      const sumUnpaid = unpaidSum(list);
+      const sumPaid = list.filter((s) => s.paid).reduce((a, s) => a + amountOf(s), 0);
+      const people = new Set(list.filter((s) => !s.paid).map((s) => (s.debtor || "").trim().toLowerCase())).size;
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, head, /* @__PURE__ */ React.createElement("div", { className: "reptotal red" }, /* @__PURE__ */ React.createElement("div", { className: "reptot-label" }, q ? "Не оплачено (по поиску)" : "Не оплачено"), /* @__PURE__ */ React.createElement("div", { className: "reptot-value num" }, formatMoney(sumUnpaid)), /* @__PURE__ */ React.createElement("div", { className: "reptot-count" }, people, " ", people === 1 ? "должник" : "должников", " · оплачено: ", formatMoney(sumPaid))), /* @__PURE__ */ React.createElement(SearchBox, { value: debtQ, onChange: setDebtQ, placeholder: "Поиск по имени" }), /* @__PURE__ */ React.createElement(Chips, { value: debtFilter, onChange: setDebtFilter, items: [
+        { id: "unpaid", label: `Не оплачено (${unpaidCount})`, tone: "red" },
+        { id: "paid", label: `Оплачено (${paidCount})`, tone: "green" },
+        { id: "all", label: "Все" }
+      ] }), list.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement("p", null, all.length === 0 ? "Долгов пока нет." : "Ничего не найдено.")) : list.map((s) => /* @__PURE__ */ React.createElement(SaleRow, { key: s.id, s, showDate: true, onOpen: (x) => setReceiptId(x.id) })));
+    }
+    const months = [.../* @__PURE__ */ new Set([...sales.map((s) => monthKey(s.ts)), monthKey(Date.now())])].sort().reverse();
+    const secMatch = (s) => repSec === "all" || (repSec === "disc" ? isDisc(s) : saleSec(s) === repSec);
+    const repLabel = repSec === "disc" ? "Со скидкой" : repSec === "all" ? "" : SEC[repSec].label;
+    const nowKey = monthKey(Date.now());
+    const curMonth = repMonth > nowKey ? nowKey : repMonth;
+    const curYear = +nowKey.slice(0, 4), selYear = +curMonth.slice(0, 4);
+    const pickYear = (y) => {
+      const k = y + "-" + curMonth.slice(5);
+      setRepMonth(k > nowKey ? nowKey : k);
+    };
+    const MN = ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"];
+    const monthRevenue = (k) => receivedSum(sales.filter((s) => monthKey(s.ts) === k).filter((s) => secMatch(s)));
+    const monthCount = (k) => sales.filter((s) => monthKey(s.ts) === k).length;
+    const periodSales = repPeriod === "today" ? todaySales : repPeriod === "month" ? sales.filter((s) => monthKey(s.ts) === curMonth) : sales;
+    const shown = periodSales.filter(secMatch);
+    const secStat = (k) => {
+      const l = periodSales.filter((s) => saleSec(s) === k);
+      return { sum: receivedSum(l), n: l.length };
+    };
+    const stClothes = secStat("clothes"), stCheap = secStat("cheap");
+    const unpaidShown = unpaidSum(shown);
+    const pmap = {};
+    products.forEach((p) => {
+      pmap[p.id] = p;
+    });
+    const unitCost = (s) => pmap[s.productId] && typeof pmap[s.productId].cost === "number" ? pmap[s.productId].cost : typeof s.cost === "number" ? s.cost : null;
+    const profitStat = (list) => {
+      let rev = 0, cogs = 0, unknown = 0, unknownRev = 0;
+      list.forEach((s) => {
+        if (isUnpaid(s)) return;
+        const c = unitCost(s);
+        if (c == null) {
+          unknown++;
+          unknownRev += amountOf(s);
+          return;
+        }
+        rev += amountOf(s);
+        cogs += c * (s.qty || 1);
+      });
+      return { rev, cogs, profit: rev - cogs, unknown, unknownRev };
+    };
+    const pf = profitStat(shown);
+    const pfOf = (list) => profitStat(list).profit;
+    const discShown = shown.filter(isDisc);
+    const discLost = discShown.reduce((a, s) => a + discOf(s), 0);
+    const groups = {};
+    shown.forEach((s) => {
+      const k = dayKey(s.ts);
+      (groups[k] = groups[k] || []).push(s);
+    });
+    const dayKeys = Object.keys(groups).sort((a, b) => a < b ? 1 : -1);
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, head, repPeriod === "month" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "chips", style: { marginBottom: 10 } }, [2026, 2027, 2028, 2029, 2030].map((y) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: y,
+        className: `filterbtn ${selYear === y ? "active" : ""}`,
+        disabled: y > curYear,
+        style: y > curYear ? { opacity: 0.4, cursor: "default" } : void 0,
+        onClick: () => y <= curYear && pickYear(y)
+      },
+      y
+    ))), /* @__PURE__ */ React.createElement("div", { className: "monthgrid" }, MN.map((nm, i) => {
+      const k = selYear + "-" + String(i + 1).padStart(2, "0");
+      const future = k > nowKey;
+      const n = future ? 0 : monthCount(k);
+      return /* @__PURE__ */ React.createElement("button", { key: k, disabled: future, className: `mcell ${k === curMonth ? "active" : ""}`, onClick: () => setRepMonth(k) }, /* @__PURE__ */ React.createElement("span", { className: "mcn" }, nm), /* @__PURE__ */ React.createElement("span", { className: "mcs num" }, future ? "—" : n ? formatMoney(monthRevenue(k)).replace(" " + CURRENCY, "") : "нет продаж"));
+    }))), /* @__PURE__ */ React.createElement("div", { className: "reptotal" }, /* @__PURE__ */ React.createElement("div", { className: "reptot-label" }, "Выручка", repSec !== "all" ? " · " + repLabel : "", repPeriod === "month" ? " · " + fmtMonth(curMonth) : ""), /* @__PURE__ */ React.createElement("div", { className: "reptot-value num" }, formatMoney(receivedSum(shown))), /* @__PURE__ */ React.createElement("div", { className: "reptot-count" }, shown.length, " ", shown.length === 1 ? "продажа" : "продаж"), discShown.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "discline" }, "Продано со скидкой: ", discShown.length, " · недобрали ", formatMoney(discLost)), unpaidShown > 0 && /* @__PURE__ */ React.createElement("div", { className: "unpaidline" }, "В долгу (не оплачено): ", formatMoney(unpaidShown)), /* @__PURE__ */ React.createElement("div", { className: "subtotals" }, /* @__PURE__ */ React.createElement("div", { className: "subtot" }, /* @__PURE__ */ React.createElement("div", { className: "sl" }, SEC.clothes.label), /* @__PURE__ */ React.createElement("div", { className: "sv num" }, formatMoney(stClothes.sum)), /* @__PURE__ */ React.createElement("div", { className: "sc" }, stClothes.n, " продаж · приб. ", formatMoney(pfOf(periodSales.filter((s) => saleSec(s) === "clothes"))))), /* @__PURE__ */ React.createElement("div", { className: "subtot" }, /* @__PURE__ */ React.createElement("div", { className: "sl" }, SEC.cheap.label), /* @__PURE__ */ React.createElement("div", { className: "sv num" }, formatMoney(stCheap.sum)), /* @__PURE__ */ React.createElement("div", { className: "sc" }, stCheap.n, " продаж · приб. ", formatMoney(pfOf(periodSales.filter((s) => saleSec(s) === "cheap"))))))), /* @__PURE__ */ React.createElement("div", { className: `profitcard ${pf.profit < 0 ? "neg" : ""}` }, /* @__PURE__ */ React.createElement("div", { className: "reptot-label" }, "Прибыль", repSec !== "all" ? " · " + repLabel : "", repPeriod === "month" ? " · " + fmtMonth(curMonth) : ""), /* @__PURE__ */ React.createElement("div", { className: "reptot-value num" }, formatMoney(pf.profit)), /* @__PURE__ */ React.createElement("div", { className: "pfgrid" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", null, "Оборот (продали)"), /* @__PURE__ */ React.createElement("b", { className: "num" }, formatMoney(pf.rev))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", null, "Приходная (закупка)"), /* @__PURE__ */ React.createElement("b", { className: "num" }, formatMoney(pf.cogs))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", null, "Маржа"), /* @__PURE__ */ React.createElement("b", { className: "num" }, pf.rev > 0 ? Math.round(pf.profit / pf.rev * 100) : 0, "%"))), pf.unknown > 0 && /* @__PURE__ */ React.createElement("div", { className: "pfwarn" }, "Не учтено: ", pf.unknown, " ", pf.unknown === 1 ? "продажа" : "продаж", " на ", formatMoney(pf.unknownRev), " — у товара не указана приходная цена")), /* @__PURE__ */ React.createElement(
+      Chips,
+      {
+        value: repSec,
+        onChange: setRepSec,
+        items: [{ id: "all", label: "Все товары" }, { id: "clothes", label: SEC.clothes.label }, { id: "cheap", label: SEC.cheap.label }, { id: "disc", label: "Со скидкой", tone: "amber" }]
+      }
+    ), repPeriod === "all" && months.length > 0 && sales.length > 0 && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sectitle" }, "По месяцам"), months.map((m) => {
+      const l = sales.filter((s) => monthKey(s.ts) === m).filter((s) => secMatch(s));
+      return /* @__PURE__ */ React.createElement("button", { key: m, className: "mrow", onClick: () => {
+        setRepMonth(m);
+        setRepPeriod("month");
+      } }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "mn" }, fmtMonth(m)), " ", /* @__PURE__ */ React.createElement("span", { className: "mc" }, "· ", l.length, " продаж · приб. ", formatMoney(pfOf(l)))), /* @__PURE__ */ React.createElement("span", { className: "num", style: { fontWeight: 700, color: "var(--tag)" } }, formatMoney(receivedSum(l))));
+    }), /* @__PURE__ */ React.createElement("div", { className: "sectitle" }, "По дням")), dayKeys.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement("p", null, "Продаж пока нет.")) : dayKeys.map((k) => {
+      const items = groups[k].slice().reverse();
+      return /* @__PURE__ */ React.createElement("div", { className: "daygroup", key: k }, /* @__PURE__ */ React.createElement("h4", null, fmtDate(groups[k][0].ts), " · ", /* @__PURE__ */ React.createElement("span", { className: "num" }, formatMoney(receivedSum(groups[k])))), items.map((s) => /* @__PURE__ */ React.createElement(SaleRow, { key: s.id, s, onOpen: (x) => setReceiptId(x.id) })));
+    }));
+  }
+  function renderSellSheet() {
+    var _a;
+    if (!sel) return null;
+    const hasSizes = sel.sizes && sel.sizes.length > 0;
+    const maxQty = hasSizes ? size ? (_a = (sel.sizes.find((s) => s.size === size) || {}).qty) != null ? _a : 1 : 1 : typeof sel.stock === "number" ? Math.max(sel.stock, 1) : 10;
+    const needName = pay === "debt" && !debtor.trim();
+    const total = takeTotal();
+    const full = sel.price * qty;
+    const disabled = !pay || hasSizes && !size || needName || total == null;
+    return /* @__PURE__ */ React.createElement("div", { className: "backdrop", onClick: closeSell }, /* @__PURE__ */ React.createElement("div", { className: "sheet", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sheet-head" }, /* @__PURE__ */ React.createElement("div", { className: "sheet-thumb" }, sel.photo ? /* @__PURE__ */ React.createElement("img", { src: sel.photo, alt: sel.name }) : /* @__PURE__ */ React.createElement(ImageOff, { size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "sname2" }, sel.name), /* @__PURE__ */ React.createElement("span", { className: "sprice2 num" }, formatMoney(sel.price), " за шт.")), /* @__PURE__ */ React.createElement("button", { className: "sheet-close", onClick: closeSell, "aria-label": "Закрыть" }, /* @__PURE__ */ React.createElement(X, { size: 20 }))), hasSizes && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "paylabel" }, "Размер"), /* @__PURE__ */ React.createElement("div", { className: "sizerow" }, sel.sizes.map((s) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: s.size,
+        type: "button",
+        className: `sizebtn ${size === s.size ? "active" : ""}`,
+        disabled: s.qty <= 0,
+        onClick: () => {
+          setSize(s.size);
+          setQty(1);
+          setCustom(null);
+        }
+      },
+      s.size
+    )))), /* @__PURE__ */ React.createElement("div", { className: "qtyrow" }, /* @__PURE__ */ React.createElement("button", { className: "qtybtn", onClick: () => {
+      setCustom(null);
+      setQty((q) => Math.max(1, q - 1));
+    }, disabled: qty <= 1, "aria-label": "Уменьшить" }, "−"), /* @__PURE__ */ React.createElement("span", { className: "qtyval num" }, qty), /* @__PURE__ */ React.createElement("button", { className: "qtybtn", onClick: () => {
+      setCustom(null);
+      setQty((q) => Math.min(maxQty, q + 1));
+    }, disabled: qty >= maxQty, "aria-label": "Увеличить" }, "+")), /* @__PURE__ */ React.createElement("div", { className: "paylabel" }, "Способ оплаты"), /* @__PURE__ */ React.createElement("div", { className: "payrow" }, /* @__PURE__ */ React.createElement("button", { className: `paybtn ${pay === "cash" ? "active" : ""}`, onClick: () => setPay("cash") }, /* @__PURE__ */ React.createElement(Banknote, { size: 18 }), " Наличные"), /* @__PURE__ */ React.createElement("button", { className: `paybtn ${pay === "card" ? "active" : ""}`, onClick: () => setPay("card") }, /* @__PURE__ */ React.createElement(CreditCard, { size: 18 }), " Карта"), /* @__PURE__ */ React.createElement("button", { className: `paybtn debt ${pay === "debt" ? "active" : ""}`, onClick: () => setPay("debt") }, /* @__PURE__ */ React.createElement(Wallet, { size: 18 }), " Долг")), pay === "debt" && /* @__PURE__ */ React.createElement("div", { className: "debtfield" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "debtor" }, "Кому даём в долг (имя)"), /* @__PURE__ */ React.createElement("input", { id: "debtor", list: "debtors", value: debtor, onChange: (e) => setDebtor(e.target.value), placeholder: "Имя покупателя", autoFocus: true, autoComplete: "off" }), /* @__PURE__ */ React.createElement("datalist", { id: "debtors" }, debtorNames.map((n) => /* @__PURE__ */ React.createElement("option", { key: n, value: n })))), /* @__PURE__ */ React.createElement("div", { className: "takefield" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "take" }, "Сколько взяли в руки, ", CURRENCY), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        id: "take",
+        inputMode: "decimal",
+        value: custom === null ? String(full) : custom,
+        onChange: (e) => setCustom(e.target.value),
+        onFocus: (e) => e.target.select()
+      }
+    ), total != null && total < full && /* @__PURE__ */ React.createElement("div", { className: "discnote" }, "Скидка: ", formatMoney(full - total), " (по прайсу ", formatMoney(full), ")"), total != null && total > full && /* @__PURE__ */ React.createElement("div", { className: "discnote up" }, "Больше прайса на ", formatMoney(total - full)), custom !== null && /* @__PURE__ */ React.createElement("button", { type: "button", className: "resetprice", onClick: () => setCustom(null) }, "Вернуть цену по прайсу")), /* @__PURE__ */ React.createElement("div", { className: "sheet-total" }, "Итого: ", /* @__PURE__ */ React.createElement("b", { className: "num" }, total == null ? "—" : formatMoney(total))), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        className: "confirm-btn",
+        onClick: confirmSell,
+        disabled,
+        style: pay === "debt" && !disabled ? { background: "var(--danger)", boxShadow: "0 6px 16px rgba(165,68,44,0.28)" } : void 0
+      },
+      /* @__PURE__ */ React.createElement(Check, { size: 17 }),
+      " ",
+      pay === "debt" ? "Записать в долг" : "Оплата подтверждена"
+    )));
+  }
+  function renderReceipt() {
+    if (!receipt) return null;
+    const r = receipt, debt = isDebt(r);
+    return /* @__PURE__ */ React.createElement("div", { className: "backdrop", onClick: () => setReceiptId(null) }, /* @__PURE__ */ React.createElement("div", { className: "receipt", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("button", { className: "sheet-close receipt-close", onClick: () => setReceiptId(null), "aria-label": "Закрыть" }, /* @__PURE__ */ React.createElement(X, { size: 20 })), /* @__PURE__ */ React.createElement("div", { className: "receipt-icon" }, /* @__PURE__ */ React.createElement(Receipt, { size: 16 }), " Чек"), /* @__PURE__ */ React.createElement("div", { className: "receipt-photo" }, receiptPhoto ? /* @__PURE__ */ React.createElement("img", { src: receiptPhoto, alt: r.name }) : /* @__PURE__ */ React.createElement(ImageOff, { size: 26 })), /* @__PURE__ */ React.createElement("p", { className: "receipt-name" }, r.name), debt && /* @__PURE__ */ React.createElement("div", { className: "statusbox" }, /* @__PURE__ */ React.createElement("span", { className: `pill ${r.paid ? "green" : "red"}` }, r.paid ? "● Оплачено" : "● Не оплачено")), /* @__PURE__ */ React.createElement("div", { className: "receipt-lines" }, debt && /* @__PURE__ */ React.createElement("div", { className: "receipt-line" }, /* @__PURE__ */ React.createElement("span", null, "Кому в долг"), /* @__PURE__ */ React.createElement("span", null, r.debtor || "—")), r.size && /* @__PURE__ */ React.createElement("div", { className: "receipt-line" }, /* @__PURE__ */ React.createElement("span", null, "Размер"), /* @__PURE__ */ React.createElement("span", { className: "num" }, r.size)), /* @__PURE__ */ React.createElement("div", { className: "receipt-line" }, /* @__PURE__ */ React.createElement("span", null, "Количество"), /* @__PURE__ */ React.createElement("span", { className: "num" }, r.qty || 1, " шт.")), /* @__PURE__ */ React.createElement("div", { className: "receipt-line" }, /* @__PURE__ */ React.createElement("span", null, "Цена за штуку"), /* @__PURE__ */ React.createElement("span", { className: "num" }, formatMoney(r.price))), isDisc(r) && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "receipt-line red" }, /* @__PURE__ */ React.createElement("span", null, "Стоило по прайсу"), /* @__PURE__ */ React.createElement("span", { className: "num" }, formatMoney(listOf(r) * (r.qty || 1)))), /* @__PURE__ */ React.createElement("div", { className: "receipt-line red" }, /* @__PURE__ */ React.createElement("span", null, "Продали за"), /* @__PURE__ */ React.createElement("span", { className: "num" }, formatMoney(amountOf(r)))), /* @__PURE__ */ React.createElement("div", { className: "receipt-line red" }, /* @__PURE__ */ React.createElement("span", null, "Разница (скидка)"), /* @__PURE__ */ React.createElement("span", { className: "num" }, "−", formatMoney(discOf(r)), " (", discPct(r), "%)"))), /* @__PURE__ */ React.createElement("div", { className: "receipt-line" }, /* @__PURE__ */ React.createElement("span", null, "Оплата"), /* @__PURE__ */ React.createElement("span", { className: "receipt-pay" }, debt ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Wallet, { size: 13 }), " Долг") : r.payMethod === "card" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(CreditCard, { size: 13 }), " Карта") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Banknote, { size: 13 }), " Наличные"))), /* @__PURE__ */ React.createElement("div", { className: "receipt-line" }, /* @__PURE__ */ React.createElement("span", null, "Дата и время"), /* @__PURE__ */ React.createElement("span", { className: "num" }, fmtDate(r.ts), ", ", fmtTime(r.ts))), debt && r.paid && r.paidAt && /* @__PURE__ */ React.createElement("div", { className: "receipt-line" }, /* @__PURE__ */ React.createElement("span", null, "Оплачено"), /* @__PURE__ */ React.createElement("span", { className: "num" }, fmtDate(r.paidAt), ", ", fmtTime(r.paidAt)))), /* @__PURE__ */ React.createElement("div", { className: "receipt-total" }, /* @__PURE__ */ React.createElement("span", null, "Итого"), /* @__PURE__ */ React.createElement("span", { className: "num" }, formatMoney(amountOf(r)))), debt && (r.paid ? /* @__PURE__ */ React.createElement("button", { className: "paidbtn revert", onClick: () => setPaid(r, false) }, /* @__PURE__ */ React.createElement(Undo2, { size: 16 }), " Вернуть в «не оплачено»") : /* @__PURE__ */ React.createElement("button", { className: "paidbtn pay", onClick: () => setPaid(r, true) }, /* @__PURE__ */ React.createElement(Check, { size: 17 }), " Оплачено")), /* @__PURE__ */ React.createElement("button", { className: "undo-btn", style: { marginTop: 16 }, onClick: () => {
+      deleteSale(r);
+      setReceiptId(null);
+    } }, /* @__PURE__ */ React.createElement(Trash2, { size: 14 }), " Удалить продажу")));
+  }
+  const tabs = [["sell", "Продажа"], ["products", "Товары"], ["stock", "Склад"], ["analysis", "Анализ"], ["reports", "Отчёты"]];
+  return /* @__PURE__ */ React.createElement("div", { className: "app" }, /* @__PURE__ */ React.createElement("style", null, "        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap');\n\n        :root {\n          --bg: #F5F3EC;\n          --panel: #FFFFFF;\n          --ink: #23271F;\n          --ink-soft: #6B6F62;\n          --line: #DFDACB;\n          --accent: #2E6B4F;\n          --accent-dark: #1F4E39;\n          --accent-soft: #E4EEE7;\n          --tag: #B98A1E;\n          --danger: #A5442C;\n        }\n        * { box-sizing: border-box; }\n        .app {\n          font-family: 'Manrope', -apple-system, sans-serif;\n          background: var(--bg);\n          background-image: radial-gradient(circle at 0% 0%, #EFEBDD 0%, transparent 45%);\n          color: var(--ink);\n          min-height: 100vh;\n          padding-bottom: 40px;\n        }\n        button { font-family: inherit; }\n        .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }\n        .header {\n          display: flex;\n          align-items: center;\n          gap: 11px;\n          padding: 20px 16px 12px;\n          max-width: 720px;\n          margin: 0 auto;\n        }\n        .header h1 {\n          font-size: 19px;\n          font-weight: 800;\n          letter-spacing: -0.01em;\n          margin: 0;\n        }\n        .header .hsub { font-size: 12px; color: var(--ink-soft); font-weight: 600; margin-top: 1px; }\n        .header .storeicon {\n          width: 38px; height: 38px;\n          border-radius: 11px;\n          background: linear-gradient(160deg, var(--accent) 0%, var(--accent-dark) 100%);\n          color: white;\n          display: flex; align-items: center; justify-content: center;\n          flex-shrink: 0;\n          box-shadow: 0 4px 10px rgba(31,78,57,0.22);\n        }\n        .tabs {\n          display: flex;\n          gap: 4px;\n          padding: 0 16px 14px;\n          border-bottom: 1px solid var(--line);\n          max-width: 720px;\n          margin: 0 auto;\n        }\n        .tab {\n          border: none;\n          background: transparent;\n          padding: 8px 14px;\n          border-radius: 8px 8px 0 0;\n          font-size: 14px;\n          font-weight: 700;\n          color: var(--ink-soft);\n          cursor: pointer;\n          position: relative;\n        }\n        .tab.active {\n          color: var(--ink);\n        }\n        .tab.active::after {\n          content: '';\n          position: absolute;\n          left: 8px; right: 8px; bottom: -1px;\n          height: 3px;\n          background: var(--accent);\n          border-radius: 2px 2px 0 0;\n        }\n        .content { padding: 18px 16px 0; max-width: 720px; margin: 0 auto; }\n\n        .errbar {\n          background: #F6E4DE;\n          color: var(--danger);\n          border: 1px solid #E8B9A8;\n          padding: 8px 12px;\n          border-radius: 8px;\n          font-size: 13px;\n          margin-bottom: 14px;\n        }\n\n        /* --- Sell tab --- */\n        .todaybar {\n          display: flex;\n          justify-content: space-between;\n          align-items: baseline;\n          margin-bottom: 16px;\n        }\n        .todaybar .label { font-size: 13px; color: var(--ink-soft); font-weight: 500; }\n        .todaybar .total { font-size: 22px; font-weight: 800; }\n\n        .grid {\n          display: grid;\n          grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));\n          gap: 12px;\n        }\n        .ptile {\n          background: var(--panel);\n          border: 1px solid var(--line);\n          border-radius: 14px;\n          overflow: hidden;\n          cursor: pointer;\n          text-align: left;\n          padding: 0;\n          box-shadow: 0 2px 0 rgba(31,78,57,0.04);\n          transition: transform 0.08s ease, box-shadow 0.08s ease;\n        }\n        .ptile:active { transform: scale(0.96); box-shadow: none; }\n        .ptile .thumb {\n          width: 100%;\n          aspect-ratio: 1;\n          background: var(--accent-soft);\n          display: flex; align-items: center; justify-content: center;\n          color: var(--accent);\n          overflow: hidden;\n        }\n        .ptile .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }\n        .ptile .info { padding: 9px 10px 11px; }\n        .ptile .pname {\n          font-size: 13.5px;\n          font-weight: 700;\n          line-height: 1.25;\n          margin: 0 0 6px;\n          display: -webkit-box;\n          -webkit-line-clamp: 2;\n          -webkit-box-orient: vertical;\n          overflow: hidden;\n        }\n        .tag {\n          display: inline-flex;\n          align-items: center;\n          gap: 5px;\n          font-size: 12.5px;\n          font-weight: 700;\n          color: var(--tag);\n          padding-left: 8px;\n          position: relative;\n        }\n        .tag::before {\n          content: '';\n          position: absolute;\n          left: 0; top: 50%;\n          width: 5px; height: 5px;\n          border-radius: 50%;\n          background: var(--bg);\n          border: 1.5px solid var(--tag);\n          transform: translateY(-50%);\n        }\n\n        .empty {\n          text-align: center;\n          padding: 60px 20px;\n          color: var(--ink-soft);\n        }\n        .empty p { font-size: 14px; margin: 6px 0 0; }\n\n        .recent {\n          margin-top: 26px;\n          border-top: 1px solid var(--line);\n          padding-top: 14px;\n        }\n        .recent h3 {\n          font-size: 12.5px;\n          font-weight: 700;\n          color: var(--ink-soft);\n          margin: 0 0 10px;\n        }\n        .recent-row {\n          display: flex;\n          justify-content: space-between;\n          align-items: center;\n          padding: 8px 0;\n          font-size: 13.5px;\n          border-bottom: 1px solid var(--line);\n        }\n        .recent-row:last-child { border-bottom: none; }\n        .recent-row .rname { font-weight: 600; }\n        .recent-row .rtime { color: var(--ink-soft); font-size: 12px; margin-left: 6px; }\n        .undo-btn {\n          display: flex; align-items: center; gap: 5px;\n          border: 1px solid var(--line);\n          background: var(--panel);\n          border-radius: 7px;\n          padding: 5px 10px;\n          font-size: 12.5px;\n          font-weight: 700;\n          color: var(--danger);\n          cursor: pointer;\n          margin-top: 10px;\n        }\n\n        /* --- Toast --- */\n        .toast {\n          position: fixed;\n          bottom: 22px; left: 50%;\n          transform: translateX(-50%);\n          background: var(--accent-dark);\n          color: white;\n          padding: 11px 18px;\n          border-radius: 10px;\n          font-size: 13.5px;\n          font-weight: 600;\n          display: flex; align-items: center; gap: 8px;\n          box-shadow: 0 8px 24px rgba(31,78,57,0.28);\n          z-index: 50;\n        }\n\n        /* --- Products tab --- */\n        .pform {\n          background: var(--panel);\n          border: 1px solid var(--line);\n          border-radius: 14px;\n          padding: 16px;\n          margin-bottom: 20px;\n        }\n        .pform h2 { font-size: 15px; margin: 0 0 14px; font-weight: 800; }\n        .photopick {\n          width: 96px; height: 96px;\n          border-radius: 10px;\n          border: 1.5px dashed var(--line);\n          background: var(--accent-soft);\n          display: flex; align-items: center; justify-content: center;\n          flex-direction: column; gap: 4px;\n          color: var(--accent);\n          cursor: pointer;\n          overflow: hidden;\n          margin-bottom: 14px;\n          font-size: 11px;\n          font-weight: 600;\n          text-align: center;\n        }\n        .photopick img { width: 100%; height: 100%; object-fit: cover; }\n        .field { margin-bottom: 12px; }\n        .field label {\n          display: block;\n          font-size: 12px;\n          font-weight: 700;\n          color: var(--ink-soft);\n          margin-bottom: 5px;\n        }\n        .field input, .field textarea {\n          width: 100%;\n          border: 1px solid var(--line);\n          border-radius: 8px;\n          padding: 9px 11px;\n          font-size: 14px;\n          font-family: inherit;\n          background: #FCFBF8;\n          color: var(--ink);\n        }\n        .field input:focus, .field textarea:focus {\n          outline: 2px solid var(--accent);\n          outline-offset: -1px;\n        }\n        .field textarea { resize: vertical; min-height: 54px; }\n        .formrow { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }\n        .formfields { flex: 1; min-width: 180px; }\n        .formbtns { display: flex; gap: 8px; margin-top: 4px; }\n        .btn {\n          border: none;\n          border-radius: 8px;\n          padding: 9px 16px;\n          font-size: 13.5px;\n          font-weight: 700;\n          cursor: pointer;\n          display: inline-flex; align-items: center; gap: 6px;\n        }\n        .btn-primary { background: var(--accent); color: white; }\n        .btn-ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); }\n\n        .plist { display: flex; flex-direction: column; gap: 8px; }\n        .prow {\n          background: var(--panel);\n          border: 1px solid var(--line);\n          border-radius: 10px;\n          padding: 10px;\n          display: flex;\n          align-items: center;\n          gap: 12px;\n        }\n        .prow .rthumb {\n          width: 48px; height: 48px;\n          border-radius: 7px;\n          background: var(--accent-soft);\n          flex-shrink: 0;\n          overflow: hidden;\n          display: flex; align-items: center; justify-content: center;\n          color: var(--accent);\n        }\n        .prow .rthumb img { width: 100%; height: 100%; object-fit: cover; }\n        .prow .rinfo { flex: 1; min-width: 0; }\n        .prow .rinfo .rname { font-size: 14px; font-weight: 700; margin: 0 0 2px; }\n        .prow .rinfo .rdesc {\n          font-size: 12px; color: var(--ink-soft); margin: 0;\n          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n        }\n        .prow .ractions { display: flex; gap: 6px; flex-shrink: 0; }\n        .icon-btn {\n          border: 1px solid var(--line);\n          background: var(--panel);\n          border-radius: 7px;\n          width: 30px; height: 30px;\n          display: flex; align-items: center; justify-content: center;\n          cursor: pointer;\n          color: var(--ink-soft);\n        }\n        .icon-btn.danger { color: var(--danger); }\n\n        /* --- Reports tab --- */\n        .repfilters { display: flex; gap: 6px; margin-bottom: 16px; }\n        .filterbtn {\n          border: 1px solid var(--line);\n          background: var(--panel);\n          border-radius: 20px;\n          padding: 6px 14px;\n          font-size: 12.5px;\n          font-weight: 700;\n          color: var(--ink-soft);\n          cursor: pointer;\n        }\n        .filterbtn.active { background: var(--accent); border-color: var(--accent); color: white; }\n        .reptotal {\n          background: var(--accent-dark);\n          color: white;\n          border-radius: 12px;\n          padding: 16px 18px;\n          margin-bottom: 18px;\n        }\n        .reptotal .reptot-label { font-size: 12px; opacity: 0.75; font-weight: 600; }\n        .reptotal .reptot-value { font-size: 26px; font-weight: 800; margin-top: 2px; }\n        .reptotal .reptot-count { font-size: 12px; opacity: 0.75; margin-top: 4px; }\n        .daygroup { margin-bottom: 18px; }\n        .daygroup h4 {\n          font-size: 12.5px;\n          font-weight: 700;\n          color: var(--ink-soft);\n          margin: 0 0 8px;\n          text-transform: capitalize;\n        }\n        .saleitem {\n          display: flex;\n          justify-content: space-between;\n          align-items: center;\n          background: var(--panel);\n          border: 1px solid var(--line);\n          border-radius: 9px;\n          padding: 9px 12px;\n          margin-bottom: 6px;\n          font-size: 13.5px;\n          cursor: pointer;\n          transition: border-color 0.1s ease;\n        }\n        .saleitem:active { border-color: var(--accent); }\n        .saleitem .sname { font-weight: 600; }\n        .saleitem .stime { color: var(--ink-soft); font-size: 11.5px; margin-left: 8px; }\n        .saleitem-right { display: flex; align-items: center; gap: 8px; }\n        .saleitem .sprice { font-weight: 700; color: var(--tag); }\n        .paybadge {\n          width: 20px; height: 20px;\n          border-radius: 50%;\n          display: flex; align-items: center; justify-content: center;\n          flex-shrink: 0;\n        }\n        .paybadge.cash { background: #EFE6C8; color: #8A6A16; }\n        .paybadge.card { background: #DCE6F5; color: #2E568F; }\n\n        /* --- Sell confirm modal --- */\n        .backdrop {\n          position: fixed; inset: 0;\n          background: rgba(35, 39, 31, 0.42);\n          display: flex; align-items: flex-end;\n          justify-content: center;\n          z-index: 60;\n        }\n        .sheet {\n          background: var(--panel);\n          width: 100%;\n          max-width: 420px;\n          border-radius: 20px 20px 0 0;\n          padding: 22px 20px 26px;\n          animation: slideup 0.18s ease-out;\n          box-shadow: 0 -12px 40px rgba(20,30,20,0.18);\n        }\n        @media (min-width: 480px) {\n          .backdrop { align-items: center; }\n          .sheet { border-radius: 20px; }\n        }\n        @keyframes slideup {\n          from { transform: translateY(16px); opacity: 0; }\n          to { transform: translateY(0); opacity: 1; }\n        }\n        .sheet-head { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }\n        .sheet-thumb {\n          width: 56px; height: 56px;\n          border-radius: 10px;\n          overflow: hidden;\n          background: var(--accent-soft);\n          flex-shrink: 0;\n          display: flex; align-items: center; justify-content: center;\n          color: var(--accent);\n        }\n        .sheet-thumb img { width: 100%; height: 100%; object-fit: cover; }\n        .sheet-head .sname2 { font-size: 16px; font-weight: 800; margin: 0 0 3px; }\n        .sheet-head .sprice2 { font-size: 13.5px; color: var(--ink-soft); font-weight: 600; }\n        .sheet-close {\n          margin-left: auto;\n          border: none; background: transparent;\n          color: var(--ink-soft);\n          cursor: pointer;\n          padding: 4px;\n        }\n        .qtyrow {\n          display: flex; align-items: center; justify-content: center;\n          gap: 18px;\n          margin: 22px 0;\n        }\n        .qtybtn {\n          width: 46px; height: 46px;\n          border-radius: 50%;\n          border: 1.5px solid var(--line);\n          background: var(--panel);\n          font-size: 20px;\n          font-weight: 800;\n          color: var(--accent-dark);\n          cursor: pointer;\n          display: flex; align-items: center; justify-content: center;\n        }\n        .qtybtn:disabled { opacity: 0.35; cursor: default; }\n        .qtyval { font-size: 30px; font-weight: 800; min-width: 46px; text-align: center; }\n        .paylabel {\n          font-size: 12px;\n          font-weight: 700;\n          color: var(--ink-soft);\n          text-align: center;\n          margin-bottom: 8px;\n        }\n        .payrow { display: flex; gap: 8px; margin-bottom: 20px; }\n        .paybtn {\n          flex: 1;\n          border: 1.5px solid var(--line);\n          background: var(--panel);\n          border-radius: 11px;\n          padding: 12px 8px;\n          font-size: 13px;\n          font-weight: 700;\n          color: var(--ink-soft);\n          cursor: pointer;\n          display: flex; flex-direction: column; align-items: center; gap: 5px;\n          transition: border-color 0.1s ease, background 0.1s ease, color 0.1s ease;\n        }\n        .paybtn.active {\n          border-color: var(--accent);\n          background: var(--accent-soft);\n          color: var(--accent-dark);\n        }\n        .sheet-total {\n          text-align: center;\n          font-size: 13px;\n          color: var(--ink-soft);\n          font-weight: 600;\n          margin-bottom: 18px;\n        }\n        .sheet-total b { color: var(--ink); font-size: 15px; }\n        .confirm-btn {\n          width: 100%;\n          border: none;\n          background: var(--accent);\n          color: white;\n          padding: 14px;\n          border-radius: 12px;\n          font-size: 15px;\n          font-weight: 800;\n          display: flex; align-items: center; justify-content: center; gap: 8px;\n          cursor: pointer;\n          box-shadow: 0 6px 16px rgba(31,78,57,0.28);\n          transition: opacity 0.1s ease, box-shadow 0.1s ease;\n        }\n        .confirm-btn:active { background: var(--accent-dark); }\n        .confirm-btn:disabled { opacity: 0.4; box-shadow: none; cursor: default; }\n\n        /* --- Receipt ticket --- */\n        .receipt {\n          position: relative;\n          background: #FCFBF6;\n          width: 100%;\n          max-width: 340px;\n          border-radius: 14px;\n          padding: 26px 22px 22px;\n          animation: slideup 0.18s ease-out;\n          box-shadow: 0 20px 50px rgba(20,30,20,0.28);\n        }\n        .receipt::after {\n          content: '';\n          position: absolute;\n          left: 0; right: 0; bottom: -10px;\n          height: 20px;\n          background: radial-gradient(circle at 10px 0, transparent 10px, #FCFBF6 10.5px) top left / 20px 20px repeat-x;\n        }\n        .receipt-close { position: absolute; top: 10px; right: 10px; }\n        .receipt-icon {\n          display: flex; align-items: center; gap: 6px;\n          justify-content: center;\n          font-size: 11px;\n          font-weight: 700;\n          letter-spacing: 0.03em;\n          color: var(--ink-soft);\n          margin-bottom: 16px;\n        }\n        .receipt-photo {\n          width: 84px; height: 84px;\n          border-radius: 12px;\n          overflow: hidden;\n          background: var(--accent-soft);\n          color: var(--accent);\n          margin: 0 auto 12px;\n          display: flex; align-items: center; justify-content: center;\n        }\n        .receipt-photo img { width: 100%; height: 100%; object-fit: cover; }\n        .receipt-name {\n          text-align: center;\n          font-size: 16px;\n          font-weight: 800;\n          margin: 0 0 16px;\n        }\n        .receipt-lines {\n          border-top: 1px dashed var(--line);\n          border-bottom: 1px dashed var(--line);\n          padding: 12px 0;\n          display: flex; flex-direction: column; gap: 9px;\n          margin-bottom: 14px;\n        }\n        .receipt-line {\n          display: flex; justify-content: space-between;\n          font-size: 13px;\n        }\n        .receipt-line > span:first-child { color: var(--ink-soft); }\n        .receipt-line > span:last-child { font-weight: 700; }\n        .receipt-pay { display: flex; align-items: center; gap: 5px; }\n        .receipt-total {\n          display: flex; justify-content: space-between; align-items: baseline;\n          font-size: 14px; font-weight: 700;\n        }\n        .receipt-total span:last-child { font-size: 19px; color: var(--accent-dark); }\n\n        /* --- Sizes / stock --- */\n        .checkfield { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }\n        .sizeaddrow { display: flex; gap: 6px; }\n        .sizeaddrow input:first-child { flex: 1; }\n        .sizeaddrow input:nth-child(2) { width: 72px; }\n        .sizelist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }\n        .sizechip {\n          display: inline-flex; align-items: center; gap: 6px;\n          background: var(--accent-soft); color: var(--accent-dark);\n          border-radius: 20px; padding: 5px 6px 5px 10px;\n          font-size: 12px; font-weight: 700;\n        }\n        .sizechip button { border: none; background: transparent; color: inherit; cursor: pointer; display: flex; padding: 2px; }\n        .stockbadge { font-size: 10px; font-weight: 700; color: var(--ink-soft); }\n        .stockbadge.out { color: var(--danger); }\n        .sizerow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }\n        .sizebtn {\n          border: 1px solid var(--line); background: var(--panel); border-radius: 10px;\n          padding: 8px 14px; font-size: 14px; font-weight: 700; cursor: pointer; color: var(--ink);\n        }\n        .sizebtn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }\n        .sizebtn:disabled { opacity: 0.4; text-decoration: line-through; cursor: default; }\n\n        /* --- Warehouse tab --- */\n        .stocktopgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }\n        .stockcard {\n          aspect-ratio: 1; border: 1px solid var(--line); background: var(--panel);\n          border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center;\n          gap: 4px; cursor: pointer; padding: 8px;\n        }\n        .stockcard.active { border-color: var(--accent); background: var(--accent-soft); }\n        .stockcard-num { font-size: 20px; font-weight: 800; }\n        .stockcard-label { font-size: 11px; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.2; }\n        .sizerowdetail { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 700; }\n        .sizerowdetail:last-child { border-bottom: none; }\n        .outbadge { color: var(--danger); }\n\n        /* ===== v3: разделы, поиск, долги, месяцы, анализ ===== */\n        .tabs { gap: 2px; overflow-x: auto; scrollbar-width: none; }\n        .tabs::-webkit-scrollbar { display: none; }\n        .tab { flex: 1; padding: 8px 6px; font-size: 13px; white-space: nowrap; text-align: center; }\n\n        .searchbox { position: relative; margin-bottom: 14px; }\n        .searchbox input {\n          width: 100%; border: 1px solid var(--line); border-radius: 12px;\n          padding: 11px 38px 11px 38px; font-size: 14px; font-family: inherit;\n          background: var(--panel); color: var(--ink);\n        }\n        .searchbox input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }\n        .searchbox .sicon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; display: flex; }\n        .searchbox .sclear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--ink-soft); padding: 7px; cursor: pointer; display: flex; }\n\n        .secgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }\n        .secbtn {\n          aspect-ratio: 1; border: 1px solid var(--line); border-radius: 20px; background: var(--panel);\n          cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;\n          gap: 9px; padding: 12px; color: var(--ink); box-shadow: 0 2px 0 rgba(31,78,57,0.04);\n          transition: transform 0.08s ease;\n        }\n        .secbtn:active { transform: scale(0.96); }\n        .secbtn .sicn { width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); }\n        .secbtn.cheap .sicn { background: #F4EBD3; color: var(--tag); }\n        .secbtn .stitle { font-size: 17px; font-weight: 800; text-align: center; line-height: 1.15; }\n        .secbtn .ssub { font-size: 11.5px; font-weight: 600; color: var(--ink-soft); text-align: center; }\n        .secbtn .scount { font-size: 11px; font-weight: 700; color: var(--accent-dark); background: var(--accent-soft); border-radius: 20px; padding: 2px 9px; }\n\n        .backrow { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }\n        .backbtn {\n          border: 1px solid var(--line); background: var(--panel); border-radius: 9px;\n          padding: 7px 12px 7px 8px; font-size: 13px; font-weight: 700; color: var(--ink);\n          cursor: pointer; display: inline-flex; align-items: center; gap: 4px;\n        }\n        .backrow .btitle { font-size: 16px; font-weight: 800; }\n\n        .chips { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }\n        .chips .filterbtn.red.active { background: var(--danger); border-color: var(--danger); }\n        .chips .filterbtn.green.active { background: #2E8B57; border-color: #2E8B57; }\n\n        .paybtn.debt.active { border-color: var(--danger); background: #F6E4DE; color: var(--danger); }\n        .debtfield { margin-bottom: 16px; }\n        .debtfield label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; text-align: center; }\n        .debtfield input {\n          width: 100%; border: 1.5px solid var(--danger); border-radius: 10px; padding: 11px 12px;\n          font-size: 15px; font-family: inherit; background: #FFFBFA; color: var(--ink);\n        }\n        .debtfield input:focus { outline: 2px solid var(--danger); outline-offset: -1px; }\n\n        .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }\n        .pill.red { background: #F6E4DE; color: var(--danger); }\n        .pill.green { background: #DDEEDF; color: #1F6B3A; }\n        .paybadge.debt-red { background: #F6E4DE; color: var(--danger); }\n        .paybadge.debt-green { background: #DDEEDF; color: #1F6B3A; }\n        .saleitem.is-unpaid { border-left: 4px solid var(--danger); }\n        .saleitem.is-paid { border-left: 4px solid #2E8B57; }\n        .sdebtor { display: block; font-size: 11.5px; font-weight: 700; color: var(--danger); margin-top: 2px; }\n        .saleitem.is-paid .sdebtor { color: #1F6B3A; }\n        .saleitem .smain { min-width: 0; }\n\n        .reptotal.red { background: var(--danger); }\n        .subtotals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }\n        .subtot { background: rgba(255,255,255,0.13); border-radius: 9px; padding: 8px 10px; }\n        .subtot .sl { font-size: 11px; opacity: 0.8; font-weight: 600; }\n        .subtot .sv { font-size: 15px; font-weight: 800; margin-top: 1px; }\n        .subtot .sc { font-size: 11px; opacity: 0.7; }\n        .reptotal .unpaidline { margin-top: 10px; font-size: 12.5px; font-weight: 700; background: rgba(165,68,44,0.9); border-radius: 8px; padding: 6px 10px; display: inline-block; }\n\n        .monthnav {\n          display: flex; align-items: center; justify-content: space-between; gap: 8px;\n          background: var(--panel); border: 1px solid var(--line); border-radius: 12px;\n          padding: 6px; margin-bottom: 14px;\n        }\n        .monthnav .mname { font-size: 15px; font-weight: 800; }\n        .monthnav button { border: none; background: var(--accent-soft); color: var(--accent-dark); width: 36px; height: 36px; border-radius: 9px; cursor: pointer; display: flex; align-items: center; justify-content: center; }\n        .monthnav button:disabled { opacity: 0.3; cursor: default; }\n        .mrow {\n          display: flex; justify-content: space-between; align-items: center; background: var(--panel);\n          border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; margin-bottom: 6px;\n          font-size: 13.5px; cursor: pointer; width: 100%; text-align: left; color: var(--ink);\n        }\n        .mrow .mn { font-weight: 700; }\n        .mrow .mc { font-size: 11.5px; color: var(--ink-soft); }\n        .sectitle { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin: 18px 0 8px; }\n\n        .statusbox { display: flex; justify-content: center; margin: -4px 0 14px; }\n        .statusbox .pill { font-size: 13px; padding: 5px 14px; }\n        .paidbtn {\n          width: 100%; border: none; border-radius: 12px; padding: 13px; font-size: 14.5px; font-weight: 800;\n          cursor: pointer; margin-top: 14px; display: flex; justify-content: center; align-items: center; gap: 8px;\n        }\n        .paidbtn.pay { background: #2E8B57; color: #fff; box-shadow: 0 6px 16px rgba(46,139,87,0.28); }\n        .paidbtn.revert { background: transparent; border: 1.5px solid var(--line); color: var(--ink-soft); }\n\n        .rsub { font-size: 11px; font-weight: 700; margin-left: 6px; }\n        .secmark { font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 20px; background: var(--accent-soft); color: var(--accent-dark); margin-right: 6px; }\n        .secmark.cheap { background: #F4EBD3; color: #8A6A16; }\n        .pricehint { font-size: 11.5px; font-weight: 700; color: var(--accent-dark); margin-top: 5px; }\n\n        .anintro { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; margin: 0 0 12px; line-height: 1.4; }\n        .anrow .rdesc { white-space: normal; }\n        .good { color: #1F6B3A; }\n        .bad { color: var(--danger); }\n        .anbar { height: 5px; background: var(--accent-soft); border-radius: 3px; margin-top: 6px; overflow: hidden; }\n        .anbar > i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }\n        .anrow.slow .anbar > i { background: var(--danger); }\n        .daygroup h4 { text-transform: none; }\n        .saleitem .sprice { white-space: nowrap; }\n        .prow.anrow .rinfo .rdesc { white-space: normal; overflow: visible; text-overflow: clip; }\n        .field .checkfield input { width: auto; }\n        .monthgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }\n        .mcell { border: 1px solid var(--line); background: var(--panel); border-radius: 11px; padding: 9px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); }\n        .mcell .mcn { font-size: 14px; font-weight: 800; }\n        .mcell .mcs { font-size: 11px; font-weight: 700; color: var(--tag); }\n        .mcell.active { background: var(--accent); border-color: var(--accent); color: #fff; }\n        .mcell.active .mcs { color: rgba(255,255,255,0.85); }\n        .mcell:disabled { opacity: 0.35; cursor: default; }\n        .fixbanner { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #FBF1D9; border: 1px solid #E8D29A; color: #6B5210; border-radius: 12px; padding: 11px 12px; margin-bottom: 14px; font-size: 12.5px; line-height: 1.35; }\n        .fixbanner .btn { flex-shrink: 0; }\n        .fixrow { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; font-weight: 600; cursor: pointer; }\n        .fixrow input { width: 18px; height: 18px; flex-shrink: 0; }\n        .fixrow .fxn { flex: 1; min-width: 0; }\n        .fixrow .fxp { font-size: 12px; white-space: nowrap; color: var(--ink-soft); }\n        .fixrow .fxp b { color: var(--accent-dark); }\n        .chips .filterbtn.amber.active { background: #B26A00; border-color: #B26A00; }\n        .takefield { margin-bottom: 14px; }\n        .takefield label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); text-align: center; margin-bottom: 5px; }\n        .takefield input { width: 100%; border: 1.5px solid var(--accent); border-radius: 10px; padding: 11px 12px; font-size: 20px; font-weight: 800; text-align: center; font-family: 'JetBrains Mono', monospace; background: #FCFBF8; color: var(--ink); }\n        .takefield input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }\n        .discnote { margin-top: 7px; text-align: center; font-size: 13px; font-weight: 800; color: var(--danger); background: #F6E4DE; border-radius: 8px; padding: 6px 10px; }\n        .discnote.up { color: #1F6B3A; background: #DDEEDF; }\n        .resetprice { display: block; margin: 8px auto 0; border: none; background: transparent; color: var(--ink-soft); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; }\n        .receipt-line.red, .receipt-line.red > span:first-child { color: var(--danger); }\n        .sdisc { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin-top: 2px; }\n        .discline { margin-top: 10px; font-size: 12.5px; font-weight: 700; background: rgba(178,106,0,0.95); border-radius: 8px; padding: 6px 10px; display: inline-block; }\n        .profitcard { background: #1F5A7A; color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; }\n        .profitcard.neg { background: #8A3A2A; }\n        .profitcard .reptot-label { font-size: 12px; opacity: 0.8; font-weight: 600; }\n        .profitcard .reptot-value { font-size: 28px; font-weight: 800; margin-top: 2px; }\n        .pfgrid { display: grid; grid-template-columns: 1fr 1fr 0.6fr; gap: 8px; margin-top: 12px; }\n        .pfgrid div { background: rgba(255,255,255,0.13); border-radius: 9px; padding: 8px 10px; }\n        .pfgrid span { display: block; font-size: 10.5px; opacity: 0.8; font-weight: 600; }\n        .pfgrid b { font-size: 13.5px; }\n        .pfwarn { margin-top: 10px; font-size: 12px; font-weight: 700; background: rgba(178,106,0,0.95); border-radius: 8px; padding: 6px 10px; }\n        .sdfield label { text-align: left; margin-top: 10px; }\n        .sdfield label:first-child { margin-top: 0; }\n        .sdfield input { font-size: 17px; text-align: left; }\n        .qtyinput { width: 80px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 15px; font-weight: 700; text-align: center; background: var(--panel); color: var(--ink); }\n        .backupbox { margin-top: 28px; padding-top: 4px; border-top: 1px dashed var(--line); }\n        .mrow > span:last-child { white-space: nowrap; margin-left: 8px; } .mrow .mc { display: block; }\n"), /* @__PURE__ */ React.createElement("div", { className: "header" }, /* @__PURE__ */ React.createElement("div", { className: "storeicon" }, /* @__PURE__ */ React.createElement(Store, { size: 19 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h1", null, "Касса"), /* @__PURE__ */ React.createElement("div", { className: "hsub" }, fmtDate(Date.now())))), /* @__PURE__ */ React.createElement("div", { className: "tabs" }, tabs.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, className: `tab ${tab === id ? "active" : ""}`, onClick: () => setTab(id) }, label))), /* @__PURE__ */ React.createElement("div", { className: "content" }, err && /* @__PURE__ */ React.createElement("div", { className: "errbar" }, err), loaded ? tab === "sell" ? renderSell() : tab === "products" ? renderProducts() : tab === "stock" ? renderStock() : tab === "analysis" ? renderAnalysis() : renderReports() : /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement("p", null, "Загрузка…")), loaded && tab === "reports" && /* @__PURE__ */ React.createElement("div", { className: "backupbox" }, /* @__PURE__ */ React.createElement("div", { className: "sectitle", style: { marginTop: 6 } }, "Резервная копия"), /* @__PURE__ */ React.createElement("p", { className: "anintro" }, "Все товары и все продажи (отчёты, долги, скидки) одним файлом. Можно хранить у себя или загрузить в другой сайт."), /* @__PURE__ */ React.createElement("div", { className: "formbtns" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", type: "button", onClick: exportBackup }, "Скачать копию"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-ghost", type: "button", onClick: () => importRef.current && importRef.current.click() }, "Загрузить из копии"), /* @__PURE__ */ React.createElement("input", { type: "file", accept: "application/json,.json", ref: importRef, onChange: importBackup, hidden: true })))), toast && /* @__PURE__ */ React.createElement("div", { className: "toast" }, /* @__PURE__ */ React.createElement(Check, { size: 15 }), " ", toast), renderSellSheet(), stockDetail && /* @__PURE__ */ React.createElement("div", { className: "backdrop", onClick: () => setStockDetail(null) }, /* @__PURE__ */ React.createElement("div", { className: "sheet", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sheet-head" }, /* @__PURE__ */ React.createElement("div", { className: "sheet-thumb" }, stockDetail.photo ? /* @__PURE__ */ React.createElement("img", { src: stockDetail.photo, alt: stockDetail.name }) : /* @__PURE__ */ React.createElement(ImageOff, { size: 20 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "sname2" }, "Изменить товар"), /* @__PURE__ */ React.createElement("span", { className: "sprice2" }, "Остаток, цена и приходная цена")), /* @__PURE__ */ React.createElement("button", { className: "sheet-close", onClick: () => setStockDetail(null), "aria-label": "Закрыть" }, /* @__PURE__ */ React.createElement(X, { size: 20 }))), /* @__PURE__ */ React.createElement("div", { className: "takefield sdfield" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "sdn" }, "Название"), /* @__PURE__ */ React.createElement("input", { id: "sdn", className: "plain", value: sdName, onChange: (e) => setSdName(e.target.value) }), /* @__PURE__ */ React.createElement("label", { htmlFor: "sdp" }, "Цена продажи, ", CURRENCY), /* @__PURE__ */ React.createElement("input", { id: "sdp", inputMode: "decimal", value: sdPrice, onChange: (e) => setSdPrice(e.target.value) }), /* @__PURE__ */ React.createElement("label", { htmlFor: "sdc" }, "Приходная цена (за сколько купили), ", CURRENCY), /* @__PURE__ */ React.createElement("input", { id: "sdc", inputMode: "decimal", value: sdCost, onChange: (e) => setSdCost(e.target.value), placeholder: "Не указана" }), num0(sdPrice) != null && num0(sdCost) != null && /* @__PURE__ */ React.createElement("div", { className: `discnote ${num0(sdPrice) - num0(sdCost) >= 0 ? "up" : ""}` }, "Прибыль с 1 шт.: ", formatMoney(num0(sdPrice) - num0(sdCost)), num0(sdCost) > 0 ? ` (${Math.round((num0(sdPrice) - num0(sdCost)) / num0(sdCost) * 100)}% к закупке)` : "")), sdSizes.length > 0 ? /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { className: "paylabel" }, "Остаток по размерам"), sdSizes.map((s, i) => /* @__PURE__ */ React.createElement("div", { key: s.size, className: "sizerowdetail" }, /* @__PURE__ */ React.createElement("span", null, s.size), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      className: "qtyinput",
+      inputMode: "numeric",
+      value: s.qty,
+      onChange: (e) => setSdSizes((a) => a.map((x, k) => k === i ? { ...x, qty: e.target.value } : x))
+    }
+  )))) : /* @__PURE__ */ React.createElement("div", { className: "takefield sdfield" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "sds" }, "Остаток, шт."), /* @__PURE__ */ React.createElement("input", { id: "sds", inputMode: "numeric", value: sdStock, onChange: (e) => setSdStock(e.target.value), placeholder: "Не отслеживать" })), /* @__PURE__ */ React.createElement("button", { className: "confirm-btn", onClick: saveStock, disabled: !sdName.trim() || num0(sdPrice) == null }, /* @__PURE__ */ React.createElement(Check, { size: 17 }), " Сохранить"))), renderReceipt(), fixOpen && (() => {
+    const low = products.filter((p) => p.price > 0 && p.price < LOW);
+    const pIds = new Set(products.map((p) => p.id));
+    const orphan = sales.filter((s) => s.price > 0 && s.price < LOW && !pIds.has(s.productId)).length;
+    const chosen = low.filter((p) => !fixOff[p.id]);
+    const salesAffected = sales.filter((s) => s.price > 0 && s.price < LOW && chosen.some((p) => p.id === s.productId)).length;
+    return /* @__PURE__ */ React.createElement("div", { className: "backdrop", onClick: () => setFixOpen(false) }, /* @__PURE__ */ React.createElement("div", { className: "sheet", style: { maxHeight: "86vh", overflowY: "auto" }, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "sheet-head" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "sname2" }, "Исправить цены"), /* @__PURE__ */ React.createElement("span", { className: "sprice2" }, "Цена × 1 000 у отмеченных товаров")), /* @__PURE__ */ React.createElement("button", { className: "sheet-close", onClick: () => setFixOpen(false), "aria-label": "Закрыть" }, /* @__PURE__ */ React.createElement(X, { size: 20 }))), low.length === 0 ? /* @__PURE__ */ React.createElement("p", { style: { textAlign: "center", fontWeight: 700 } }, "Всё в порядке, таких цен нет.") : /* @__PURE__ */ React.createElement("div", { style: { marginBottom: 12 } }, low.map((p) => /* @__PURE__ */ React.createElement("label", { key: p.id, className: "fixrow" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !fixOff[p.id], onChange: (e) => setFixOff((o) => ({ ...o, [p.id]: !e.target.checked })) }), /* @__PURE__ */ React.createElement("span", { className: "fxn" }, p.name), /* @__PURE__ */ React.createElement("span", { className: "num fxp" }, formatMoney(p.price), " → ", /* @__PURE__ */ React.createElement("b", null, formatMoney(p.price * 1e3)))))), /* @__PURE__ */ React.createElement("p", { className: "anintro" }, "Вместе с товарами исправятся и их прошлые продажи (", salesAffected, " шт.), чтобы отчёты были верными. Если товар и правда стоит дёшево, снимите с него галочку."), orphan > 0 && /* @__PURE__ */ React.createElement("label", { className: "fixrow" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: fixOrphans, onChange: (e) => setFixOrphans(e.target.checked) }), /* @__PURE__ */ React.createElement("span", { className: "fxn" }, "Ещё ", orphan, " старых продаж с ценой меньше 1 000, товара которых уже нет — тоже исправить")), /* @__PURE__ */ React.createElement("button", { className: "confirm-btn", style: { marginTop: 14 }, disabled: chosen.length === 0 && !(orphan > 0 && fixOrphans), onClick: applyPriceFix }, /* @__PURE__ */ React.createElement(Check, { size: 17 }), " Исправить (", chosen.length, ")")));
+  })());
+}
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(/* @__PURE__ */ React.createElement(Kassa, null));
+
+</script>
+</body>
+</html>
