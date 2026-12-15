@@ -5,6 +5,9 @@ on:
   push:
     branches: [kassa-apk, main, master]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -46,3 +49,14 @@ jobs:
         with:
           name: Kassa-APK
           path: /tmp/kassa-build/android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Rename APK
+        run: cp /tmp/kassa-build/android/app/build/outputs/apk/debug/app-debug.apk /tmp/Kassa.apk
+
+      - name: Publish APK to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kassa-${{ github.run_number }}
+          name: Kassa ${{ github.run_number }}
+          body: Kassa Android APK
+          files: /tmp/Kassa.apk
